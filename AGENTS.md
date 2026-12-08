@@ -39,7 +39,7 @@ the `fetchSpec` gradle task downloads the pinned ref into `btx/build/spec/` (it 
 - test: `./gradlew test` (scope to a module while iterating, e.g. `./gradlew :braintrust-sdk:test`)
 - full ci gate: `./gradlew check`
 
-use `check` as a one-time final sanity check before opening a PR, not as part of the normal dev loop. it runs every muzzle check (slow, and downloads a lot of artifacts). while iterating, prefer the scoped `compileTestJava` / `test` commands above.
+`check` is the completion check: run it once on finished work before opening a PR. it runs every muzzle check (slow, and downloads a lot of artifacts), so iterate with the scoped `compileTestJava` / `test` commands above instead.
 
 ## Testing
 
@@ -64,13 +64,9 @@ VCR allows us to:
 - make real external calls and record the results to "cassette" files: `VCR_MODE=record ./gradlew test`
 - replay previously recorded calls instead of making real external requests: `VCR_MODE=replay ./gradlew test`
 
-The default VCR mode is `replay`. this allows us to fully test the sdk with zero external calls
+The default VCR mode is `replay`. this allows us to fully test the sdk with zero external calls, so replay runs are expected to finish quickly (~30 seconds). keep new tests fast in replay so it stays that way.
 
-in replay mode, tests must pass quickly (~30 seconds)
-
-a full re-record of cassettes should be done every once in a while (1-2 months) to ensure the sdk still works with external AI vendors.
-
-to re-record all cassettes: `./scripts/re-record-cassettes.sh`. this script will take a long time to run. it deliberately turns off concurrency to reduce the chances of being rate-limited by llm providers. If a full re-recording is botched, it may require waiting over an hour before trying again because some tests exercise token caches and need that amount of time before the cache is in a state where the test can be retried (note: `off` mode should always pass because it uses nonces for cache tests).
+maintainers re-record every cassette every 1-2 months to confirm the sdk still works against live AI vendors. only run a full re-record (`./scripts/re-record-cassettes.sh`) when that refresh is the task; for a normal change, record just the tests you changed (see Dev workflow). the full re-record takes a long time because it runs single-threaded to avoid provider rate limits, and a botched run can block retries for over an hour: some tests exercise provider token caches and have to wait for the cache to reset (`off` mode should always pass because it uses nonces for cache tests).
 
 ## BTX spec test runner
 
@@ -126,29 +122,29 @@ expected_brainstore_spans:
 
 ## Adding instrumentation
 
-The general steps of adding or updating instrumentation:
+the goal is a module under `braintrust-sdk/instrumentation/*` (one per supported library version, e.g. `openai_2_15_0`) that creates correctly parented llm spans for the library, for both agent and manual-wrapper users. the closest existing module (often the prior version of the same library) is usually the best starting point to copy.
 
-- add a new subproject module `braintrust-sdk/instrumentation/*`
-  - when possible, favor copy-pasting a similar module to start with (e.g. prior version)
-- check in with a human:
-  - should we be making a new module or updating an older one to be forwards compatible?
-  - is our instrumentation api/strategy correct? are we hooking the right place, etc
-  - feel free to make suggestions, but check in rather than just making a call (this is an important decision and it's more of an art than a science)
-- get the hooks working
-- update module's build.gradle:
-   - compile against the minimum required version
-   - add a muzzle directive: versions = "[${myModuleVersion},)" <-- this will test up to the latest release on maven
-   - find the max supported version (or leave unbound if we support everything). verify with human that this is acceptable
-- add a basic unit test that creates basic span(s)
-- run with VCR_MODE=off and set up a basic unit test that asserts:
-  - basic spans are created with the proper parenting
-  - attributes are tagged. don't be overly specific about this though (`assertNotNull(someAttribute)` is usually better than `assertEquals(12, someAttribute)`). ask human if you're unsure
-- record cassettes for the specific test. e.g. `VCR_MODE=record ./gradlew :braintrust-sdk:instrumentation:mymodule:test --tests 'dev.braintrust.instrumentation.mymodule.v1_0_0.BraintrustMyModuleTest'`
-- finally, verify the module's checks pass: `VCR_MODE=replay ./gradlew :braintrust-sdk:instrumentation:mymodule:check`
+check in with a human before committing to any of these. suggest an answer, but don't make the call yourself: they are important decisions and more of an art than a science.
+
+- whether to add a new module or make an existing one forwards compatible
+- the instrumentation api/strategy: which library api you hook, and where
+- the max supported version, if the module can't leave its range unbounded
+
+module conventions:
+
+- compile against the minimum supported library version, so the module can't use apis that older versions lack
+- add a muzzle directive: `versions = "[${myModuleVersion},)"` tests up to the latest release on maven
+- in junit tests, assert that attributes are present rather than their exact values (`assertNotNull(someAttribute)` is usually better than `assertEquals(12, someAttribute)`): recorded values change whenever cassettes are re-recorded, and exact span names and attributes belong in btx specs (see above)
+
+the module is done when:
+
+- junit tests pass with `VCR_MODE=off` and assert that spans are created with the proper parenting and attributes
+- cassettes are recorded for those tests, e.g. `VCR_MODE=record ./gradlew :braintrust-sdk:instrumentation:mymodule:test --tests 'dev.braintrust.instrumentation.mymodule.v1_0_0.BraintrustMyModuleTest'`
+- the module's checks pass in replay: `VCR_MODE=replay ./gradlew :braintrust-sdk:instrumentation:mymodule:check`
 
 ## Dev workflow
 
-- when testing, use VCR_MODE=off. get all tests to pass. Then finally, record cassettes for the specific test being changed
+- iterate with `VCR_MODE=off` until the tests pass, then record cassettes for just the tests you changed. recording before they pass captures the broken interaction in the cassettes.
 
 ```bash
 # when developing
@@ -157,46 +153,19 @@ VCR_MODE=off ./gradlew :braintrust-sdk:test --tests 'dev.braintrust.devserver.De
 VCR_MODE=record ./gradlew :braintrust-sdk:test --tests 'dev.braintrust.devserver.DevserverTest.testExperimentEval'
 ```
 
-- when running btx, use the spec filter to target what is specifically under development: `VCR_MODE=off ./gradlew :btx:test -Pbtx.spec.filter=openai/prompt_cach --rerun`
-- don't reformat the whole repo, but do run `./gradlew spotlessApply` on files you changed before committing. the pre-commit hook and `./gradlew check` both run `spotlessCheck`, which fails on unformatted code.
+- when running btx, use the spec filter to target the specs under development, since an unfiltered `off` run calls the AI vendors for every spec: `VCR_MODE=off ./gradlew :btx:test -Pbtx.spec.filter=openai/prompt_cach --rerun`
+- run `./gradlew spotlessApply` before committing: the pre-commit hook and `./gradlew check` both run `spotlessCheck`, which fails on unformatted code. keep formatting changes to the files you changed rather than reformatting the whole repo.
 
 ## Misc Tips and Best Practices
 
 - **don't hand-edit cassettes.** they're content-hashed and guarded against committed secrets. a failing VCR test means the recorded interaction changed — re-record it (see the VCR section), don't patch the json.
 - **`braintrust-api` is generated code.** don't edit sources under it by hand; it's regenerated from the braintrust openapi spec pinned as `braintrustOpenApiRef` in gradle.properties.
 - **there are no version constants to bump.** the sdk version is derived from git tags at build time (`generateVersion()` in build.gradle) and written into braintrust.properties. "bump the version" is not a source change.
-- When adding test cases, favor adding to the test file of the module being changed rather than making a new file. For example, if you fix a bug in the `Foo` module, add the test case to `FooTest.java` instead of making a new file, `FooTestMyBuggyCase.java`
-- **don't add new build tools without approval** favor using java/gradle/groovy/bash for misc scripts and tools. Favor using the existing ecosystem instead of introducing new build dependencies. If you think a new build dependency is worth it, ask for approval to add it.
+- when adding test cases, add them to the existing test file of the module being changed rather than a new file, so a module's coverage stays in one place. For example, if you fix a bug in the `Foo` module, add the test case to `FooTest.java` instead of making a new file, `FooTestMyBuggyCase.java`
+- **new build tools need approval.** write misc scripts and tools in java/gradle/groovy/bash and use the existing ecosystem rather than adding build dependencies. If you think a new build dependency is worth it, ask for approval before adding it.
 
 ## Releasing
 
-Note: Releases require a human and should not be automatically done by an agent.
+releases are run by a maintainer, not an agent: don't trigger the Release workflow, create or push release tags, or publish artifacts. a release publishes signed artifacts to Maven Central, which can't be unpublished, and the publishing job waits for required-reviewer approval in the protected `release` GitHub Environment.
 
-Releases are driven end-to-end from a single GitHub Actions workflow.
-
-To cut a release:
-
-1. Make sure everything you want included is merged to `main` and CI is green.
-2. Go to **Actions → Release → Run workflow**.
-3. Enter:
-   - `version`: the release version as `vX.Y.Z` (semver, no `-SNAPSHOT`).
-   - `sha`: the **full 40-character commit SHA** on `main` you want to release. Copy it from the commit page on GitHub using "Copy full SHA". A branch name is intentionally not accepted — pinning to a SHA prevents commits that land on `main` during the approval gate from sneaking into the release.
-4. The workflow first runs an ungated preflight job:
-   - Validate the version and SHA.
-   - Resolve the commit to release and verify it is reachable from `origin/main`.
-   - Create the candidate tag locally (or check out the existing tag when re-publishing) and run `./gradlew check` against that exact tag.
-5. After preflight passes, the publishing job enters the protected `release` GitHub Environment and pauses for **required-reviewer approval**. Approve from the workflow run page (or the repo's Deployments tab).
-6. Once approved, the publishing job will:
-   - Verify that the tag did not move while approval was pending, then create and push it if needed.
-   - Build release artifacts at the tested tag.
-   - Create the GitHub Release with the SDK, agent, and OTel extension jars attached.
-   - Publish to Maven Central via Sonatype, signed with the project GPG key.
-   - Poll Maven Central until the new version is visible (this can take many hours).
-
-The Sonatype and GPG signing secrets (`SONATYPE_USERNAME`, `SONATYPE_PASSWORD`, `GPG_SIGNING_KEY`, `GPG_SIGNING_PASSWORD`) are scoped to the `release` environment.
-
-The SDK version is computed from git tags at build time (see `generateVersion()` in `build.gradle`) and embedded into `braintrust.properties`, so there are no version constants to bump in source.
-
-### Re-publishing a failed release
-
-If the workflow fails partway through, re-run **Release** with the same version. The workflow detects that the tag already exists, skips tag creation, and resumes from the build/publish steps against the existing tag. GitHub Release asset uploads use `--clobber` so partial uploads from a prior run are replaced.
+if you're asked to help with a release (e.g. a failed run or re-publishing), the flow, its inputs, and the re-publish path are documented in the header of [.github/workflows/release.yml](./.github/workflows/release.yml).
