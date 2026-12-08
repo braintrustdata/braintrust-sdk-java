@@ -58,7 +58,7 @@ public final class BraintrustTracing {
      * `enable` method.
      */
     public static OpenTelemetry of(@Nonnull BraintrustConfig config, boolean registerGlobal) {
-        var tracerBuilder = SdkTracerProvider.builder();
+        var tracerBuilder = SdkTracerProvider.builder().setIdGenerator(UuidV7IdGenerator.INSTANCE);
         var loggerBuilder = SdkLoggerProvider.builder();
         var meterBuilder = SdkMeterProvider.builder();
         var contextPropagator =
