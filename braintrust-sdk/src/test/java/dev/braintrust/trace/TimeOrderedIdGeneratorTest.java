@@ -15,13 +15,15 @@ public class TimeOrderedIdGeneratorTest {
 
     @Test
     void traceIdsCarryCreationTimeInUuidV7Prefix() {
-        // Braintrust uses the trace ID as root_span_id, so it must start with the creation time and
-        // the UUIDv7 version nibble so traces sort by creation time.
+        // Braintrust uses the trace ID as root_span_id, so it must start with the creation time,
+        // the UUIDv7 version nibble and the [89ab] marker so traces sort by creation time and can
+        // be
+        // recognized.
         long before = System.currentTimeMillis();
         var traceId = TimeOrderedIdGenerator.INSTANCE.generateTraceId();
         long after = System.currentTimeMillis();
 
-        assertTrue(traceId.matches("[0-9a-f]{12}7[0-9a-f]{19}"), traceId);
+        assertTrue(traceId.matches("[0-9a-f]{12}7[89ab][0-9a-f]{18}"), traceId);
         long createdMs = Long.parseLong(traceId.substring(0, 12), 16);
         assertTrue(before <= createdMs && createdMs <= after, traceId);
         assertNotEquals(traceId, TimeOrderedIdGenerator.INSTANCE.generateTraceId());

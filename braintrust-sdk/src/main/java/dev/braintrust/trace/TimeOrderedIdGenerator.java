@@ -9,9 +9,10 @@ import java.util.concurrent.ThreadLocalRandom;
  * trace's root_span_id.
  *
  * <p>The high 64 bits follow the UUIDv7 layout: a 48-bit Unix millisecond timestamp, the version
- * nibble 7 and 12 random bits. The low 64 bits are fully random. They deliberately omit the UUID
- * variant bits, because {@code Sampler.traceIdRatioBased} and W3C Trace Context read the low 64
- * bits as uniformly random. Span IDs stay random.
+ * nibble 7, the marker bits {@code 10} and 10 random bits, so the hex form matches {@code
+ * ^[0-9a-f]{12}7[89ab]}. The low 64 bits are fully random. They deliberately omit the UUID variant
+ * bits, because {@code Sampler.traceIdRatioBased} and W3C Trace Context read the low 64 bits as
+ * uniformly random. Span IDs stay random.
  */
 public final class TimeOrderedIdGenerator implements IdGenerator {
 
@@ -26,7 +27,7 @@ public final class TimeOrderedIdGenerator implements IdGenerator {
     public String generateTraceId() {
         var random = ThreadLocalRandom.current();
         long mostSignificant =
-                (System.currentTimeMillis() << 16) | 0x7000L | (random.nextLong() & 0x0FFFL);
+                (System.currentTimeMillis() << 16) | 0x7800L | (random.nextLong() & 0x03FFL);
         long leastSignificant;
         do {
             leastSignificant = random.nextLong();
