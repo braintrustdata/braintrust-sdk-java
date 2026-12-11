@@ -1,11 +1,12 @@
 package dev.braintrust.agent.dd;
 
+import dev.braintrust.trace.UuidV7IdGenerator;
 import io.opentelemetry.sdk.trace.IdGenerator;
 
 /**
  * An {@link IdGenerator} that supports thread-local overrides for trace and span IDs. When an
  * override is set, the next call to {@link #generateTraceId()} or {@link #generateSpanId()} returns
- * the override and clears it. When no override is set, delegates to {@link IdGenerator#random()}.
+ * the override and clears it. When no override is set, delegates to {@link UuidV7IdGenerator}.
  *
  * <p>This is used by {@link DDSpanConverter#replayTrace} to preserve the original DD span/trace IDs
  * when replaying converted spans through the OTel SDK pipeline.
@@ -14,7 +15,7 @@ class OverridableIdGenerator implements IdGenerator {
 
     public static final OverridableIdGenerator INSTANCE = new OverridableIdGenerator();
 
-    private static final IdGenerator RANDOM = IdGenerator.random();
+    private static final IdGenerator DEFAULT = UuidV7IdGenerator.INSTANCE;
 
     private static final ThreadLocal<String> nextTraceId = new ThreadLocal<>();
     private static final ThreadLocal<String> nextSpanId = new ThreadLocal<>();
@@ -43,7 +44,7 @@ class OverridableIdGenerator implements IdGenerator {
             nextTraceId.remove();
             return override;
         }
-        return RANDOM.generateTraceId();
+        return DEFAULT.generateTraceId();
     }
 
     @Override
@@ -53,6 +54,6 @@ class OverridableIdGenerator implements IdGenerator {
             nextSpanId.remove();
             return override;
         }
-        return RANDOM.generateSpanId();
+        return DEFAULT.generateSpanId();
     }
 }

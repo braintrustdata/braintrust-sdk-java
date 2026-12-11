@@ -13,10 +13,12 @@ muzzle {
       "dev.braintrust.instrumentation.anthropic.v2_2_0.auto.AnthropicInstrumentationModule",
     ]
   }
+  // Spring AI 2.1 moved to anthropic-java 3.x, which SpringAIAnthropicInstrumentationModule's
+  // classLoaderMatcher deliberately rejects (its helpers are the anthropic 2.x classes).
   pass {
     group = 'org.springframework.ai'
     module = 'spring-ai-anthropic'
-    versions = "[${springAiVersion},)"
+    versions = "[${springAiVersion},2.1.0)"
     ignoredInstrumentation = [
       "dev.braintrust.instrumentation.springai.v2_0_0.auto.SpringAIOpenAIInstrumentationModule",
       "dev.braintrust.instrumentation.openai.v2_15_0.auto.OpenAIInstrumentationModule",
@@ -40,7 +42,7 @@ muzzle {
   fail {
     group = 'org.springframework.ai'
     module = 'spring-ai-anthropic'
-    pinVersions '1.1.8'
+    pinVersions '1.1.8', '2.1.0'
     ignoredInstrumentation = [
       "dev.braintrust.instrumentation.springai.v2_0_0.auto.SpringAIOpenAIInstrumentationModule",
       "dev.braintrust.instrumentation.openai.v2_15_0.auto.OpenAIInstrumentationModule",
