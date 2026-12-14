@@ -3,6 +3,7 @@ package dev.braintrust.smoketest.ddagent;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import io.opentelemetry.proto.collector.trace.v1.ExportTraceServiceRequest;
+import io.opentelemetry.proto.collector.trace.v1.ExportTraceServiceResponse;
 import io.opentelemetry.proto.common.v1.AnyValue;
 import io.opentelemetry.proto.common.v1.KeyValue;
 import io.opentelemetry.proto.trace.v1.ResourceSpans;
@@ -11,11 +12,18 @@ import io.opentelemetry.proto.trace.v1.Span;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -138,6 +146,11 @@ public class MockBraintrustBackend {
             new CopyOnWriteArrayList<>();
     private final CopyOnWriteArrayList<CapturedRequest> logRequests = new CopyOnWriteArrayList<>();
     private final CountDownLatch traceLatch;
+    private final Object traceMonitor = new Object();
+    private final Set<String> acceptedTraceIds;
+    private IllegalStateException proxyFailure;
+    private final URI upstreamTraceEndpoint;
+    private final HttpClient upstreamClient;
     private final HttpServer server;
     private final int port;
 
@@ -146,6 +159,24 @@ public class MockBraintrustBackend {
      *     {@link #awaitTraces}.
      */
     public MockBraintrustBackend(int expectedTraceRequestCount, int port) throws IOException {
+        this(expectedTraceRequestCount, port, null);
+    }
+
+    /**
+     * @param upstreamTraceEndpoint complete OTLP trace endpoint to forward to, or null for local
+     *     capture only; log requests are always captured locally
+     */
+    public MockBraintrustBackend(int expectedTraceRequestCount, int port, URI upstreamTraceEndpoint)
+            throws IOException {
+        this.upstreamTraceEndpoint = upstreamTraceEndpoint;
+        this.acceptedTraceIds = upstreamTraceEndpoint == null ? null : new HashSet<>();
+        this.upstreamClient =
+                upstreamTraceEndpoint == null
+                        ? null
+                        : HttpClient.newBuilder()
+                                .connectTimeout(Duration.ofSeconds(5))
+                                .followRedirects(HttpClient.Redirect.NEVER)
+                                .build();
         this.traceLatch = new CountDownLatch(expectedTraceRequestCount);
         this.server = HttpServer.create(new InetSocketAddress("127.0.0.1", port), 0);
         this.port = server.getAddress().getPort();
@@ -168,9 +199,43 @@ public class MockBraintrustBackend {
         return port;
     }
 
-    /** Block until the expected number of trace export requests have been received, or timeout. */
+    /**
+     * Block until the expected number of trace exports have been accepted, or timeout.
+     *
+     * @throws IllegalStateException if any proxied trace export failed
+     */
     public boolean awaitTraces(long timeout, TimeUnit unit) throws InterruptedException {
-        return traceLatch.await(timeout, unit);
+        long remaining = unit.toNanos(timeout);
+        long deadline = System.nanoTime() + remaining;
+        synchronized (traceMonitor) {
+            while (true) {
+                if (proxyFailure != null) throw proxyFailure;
+                if (traceLatch.getCount() == 0) return true;
+                if (remaining <= 0) return false;
+                TimeUnit.NANOSECONDS.timedWait(traceMonitor, remaining);
+                remaining = deadline - System.nanoTime();
+            }
+        }
+    }
+
+    /**
+     * Block until an accepted trace contains the named span, or timeout.
+     *
+     * @throws IllegalStateException if any proxied trace export failed
+     */
+    public boolean awaitSpan(String spanName, long timeout, TimeUnit unit)
+            throws InterruptedException {
+        long remaining = unit.toNanos(timeout);
+        long deadline = System.nanoTime() + remaining;
+        synchronized (traceMonitor) {
+            while (true) {
+                if (proxyFailure != null) throw proxyFailure;
+                if (findSpanByName(spanName) != null) return true;
+                if (remaining <= 0) return false;
+                TimeUnit.NANOSECONDS.timedWait(traceMonitor, remaining);
+                remaining = deadline - System.nanoTime();
+            }
+        }
     }
 
     /** Returns all captured trace export requests. */
@@ -220,32 +285,115 @@ public class MockBraintrustBackend {
             exchange.close();
             return;
         }
-        byte[] body = exchange.getRequestBody().readAllBytes();
-        body = maybeDecompress(exchange, body);
+        byte[] body;
         List<OtlpSpan> spans = new ArrayList<>();
         try {
-            ExportTraceServiceRequest request = ExportTraceServiceRequest.parseFrom(body);
-            for (ResourceSpans rs : request.getResourceSpansList()) {
-                for (ScopeSpans ss : rs.getScopeSpansList()) {
-                    for (Span span : ss.getSpansList()) {
-                        spans.add(new OtlpSpan(span));
+            byte[] wireBody = exchange.getRequestBody().readAllBytes();
+            body = maybeDecompress(exchange, wireBody);
+            try {
+                ExportTraceServiceRequest request = ExportTraceServiceRequest.parseFrom(body);
+                for (ResourceSpans rs : request.getResourceSpansList()) {
+                    for (ScopeSpans ss : rs.getScopeSpansList()) {
+                        for (Span span : ss.getSpansList()) {
+                            spans.add(new OtlpSpan(span));
+                        }
+                    }
+                }
+            } catch (IOException e) {
+                if (upstreamClient != null) {
+                    throw new ForwardingException("Invalid OTLP trace request");
+                }
+                System.err.println("[mock-bt-backend] Failed to parse protobuf");
+            }
+            if (upstreamClient != null) {
+                forwardTraces(exchange, wireBody);
+            }
+        } catch (ForwardingException e) {
+            failProxy(exchange, e.getMessage());
+            return;
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            failProxy(exchange, "Upstream trace export interrupted");
+            return;
+        } catch (IOException e) {
+            if (upstreamClient == null) throw e;
+            failProxy(exchange, "Trace proxy I/O failure");
+            return;
+        }
+
+        var captured = new CapturedRequest(body, exchange.getRequestHeaders(), spans);
+        synchronized (traceMonitor) {
+            traceRequests.add(captured);
+            traceLatch.countDown();
+            traceMonitor.notifyAll();
+            if (upstreamClient != null) {
+                for (OtlpSpan span : spans) {
+                    if (acceptedTraceIds.add(span.traceId)) {
+                        System.out.println("[bt-proxy] Accepted trace ID: " + span.traceId);
                     }
                 }
             }
-        } catch (Exception e) {
-            System.err.println("[mock-bt-backend] Failed to parse protobuf: " + e.getMessage());
         }
-        var captured = new CapturedRequest(body, exchange.getRequestHeaders(), spans);
-        traceRequests.add(captured);
-        traceLatch.countDown();
 
-        System.out.println(
-                "[mock-bt-backend] Received trace export (%d bytes, %d spans, x-bt-parent=%s)"
-                        .formatted(body.length, spans.size(), captured.btParent()));
+        if (upstreamClient == null) {
+            System.out.println(
+                    "[mock-bt-backend] Received trace export (%d bytes, %d spans, x-bt-parent=%s)"
+                            .formatted(body.length, spans.size(), captured.btParent()));
+        }
 
         // OTLP expects a 200 with an empty ExportTraceServiceResponse protobuf.
         exchange.sendResponseHeaders(200, 0);
         exchange.getResponseBody().close();
+    }
+
+    private void forwardTraces(HttpExchange exchange, byte[] wireBody)
+            throws IOException, InterruptedException {
+        var request =
+                HttpRequest.newBuilder(upstreamTraceEndpoint)
+                        .timeout(Duration.ofSeconds(10))
+                        .POST(HttpRequest.BodyPublishers.ofByteArray(wireBody));
+        for (String name :
+                List.of("Content-Type", "Content-Encoding", "Authorization", "x-bt-parent")) {
+            var values = exchange.getRequestHeaders().get(name);
+            if (values != null) {
+                for (String value : values) {
+                    request.header(name, value);
+                }
+            }
+        }
+        var response =
+                upstreamClient.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+        if (response.statusCode() < 200 || response.statusCode() >= 300) {
+            throw new ForwardingException(
+                    "Upstream trace export returned HTTP " + response.statusCode());
+        }
+        ExportTraceServiceResponse result;
+        try {
+            result = ExportTraceServiceResponse.parseFrom(response.body());
+        } catch (IOException e) {
+            throw new ForwardingException("Upstream trace export returned invalid OTLP protobuf");
+        }
+        if (result.getPartialSuccess().getRejectedSpans() != 0) {
+            throw new ForwardingException("Upstream trace export rejected spans");
+        }
+    }
+
+    private void failProxy(HttpExchange exchange, String message) throws IOException {
+        synchronized (traceMonitor) {
+            if (proxyFailure == null) {
+                // Never retain upstream exceptions: their messages can contain URLs or credentials.
+                proxyFailure = new IllegalStateException(message);
+            }
+            traceMonitor.notifyAll();
+        }
+        exchange.sendResponseHeaders(502, -1);
+        exchange.close();
+    }
+
+    private static final class ForwardingException extends IOException {
+        ForwardingException(String message) {
+            super(message);
+        }
     }
 
     private void handleLogs(HttpExchange exchange) throws IOException {
@@ -277,7 +425,9 @@ public class MockBraintrustBackend {
     private static byte[] maybeDecompress(HttpExchange exchange, byte[] body) throws IOException {
         var encoding = exchange.getRequestHeaders().getFirst("Content-Encoding");
         if ("gzip".equalsIgnoreCase(encoding)) {
-            return new GZIPInputStream(new ByteArrayInputStream(body)).readAllBytes();
+            try (var input = new GZIPInputStream(new ByteArrayInputStream(body))) {
+                return input.readAllBytes();
+            }
         }
         return body;
     }

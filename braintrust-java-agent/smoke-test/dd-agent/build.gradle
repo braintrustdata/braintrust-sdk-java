@@ -1,189 +1,185 @@
+import org.gradle.process.CommandLineArgumentProvider
+
 plugins {
   id 'java'
 }
 
+// Test at the edges of the supported compatibility versions.
+def ddVersions = ['1.58.0', '1.58.2', '1.63.2', '1.64.0', '1.70.0']
+
 dependencies {
   implementation "io.opentelemetry:opentelemetry-api:${otelVersion}"
   implementation "io.opentelemetry:opentelemetry-sdk:${otelVersion}"
-  // dd-trace-api is provided at runtime by the DD agent on the bootstrap classpath,
-  // but we need it at compile time for TraceInterceptor / MutableSpan.
-  implementation 'com.datadoghq:dd-trace-api:1.60.1'
+  // Compile against the minimum supported API; each smoke JVM gets its selected version below.
+  compileOnly 'com.datadoghq:dd-trace-api:1.58.0'
   implementation 'org.msgpack:msgpack-core:0.9.8'
   implementation 'io.opentelemetry.proto:opentelemetry-proto:1.5.0-alpha'
-  // Bootstrap classes (DDBridge) — needed at compile time for smoke test assertions.
-  // Must be compileOnly so the runtime version comes from the actual agent JAR,
-  // not from this dependency (which would shadow the agent's AgentBootstrap).
+  // Must come from the actual agent JAR at runtime, not the application classpath.
   compileOnly project(':braintrust-java-agent:bootstrap')
   runtimeOnly "org.slf4j:slf4j-simple:${slf4jVersion}"
+  testImplementation "org.junit.jupiter:junit-jupiter:${junitVersion}"
+  testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
-// ── Configuration to resolve the DD agent JAR from Maven Central ──
-configurations {
-  ddAgent
-}
-dependencies {
-  ddAgent 'com.datadoghq:dd-java-agent:1.60.1'
+tasks.named('test').configure {
+  useJUnitPlatform()
+  systemProperty 'smokeTestClasspath', sourceSets.main.runtimeClasspath.asPath
 }
 
 def braintrustAgentJar = project(':braintrust-java-agent').tasks.named('jar')
+def modes = [
+  [name: 'DDAgentFirst', braintrust: true, otel: true, main: 'DdAgentSmokeTest'],
+  [name: 'DdOnly', braintrust: false, otel: true, main: 'DdAgentSmokeTest'],
+  [name: 'DdNoOtel', braintrust: true, otel: false, main: 'DdNoOtelSmokeTest'],
+]
 
-/**
- * Smoke test: runs DdAgentSmokeTest with both agents attached.
- *
- * This is a JavaExec task (not JUnit) because it needs a clean JVM with two
- * -javaagent flags in a specific order. It follows the same pattern as
- * testGlobalLogger in :braintrust-java-agent.
- *
- * Agent ordering: DD first, Braintrust second.
- * The process exit code signals pass (0) or fail (non-zero).
- */
-/**
- * Smoke test: DD agent first, Braintrust agent second.
- */
-task smokeTestDDAgentFirst(type: JavaExec) {
-  dependsOn braintrustAgentJar, classes
-
-  mainClass = 'dev.braintrust.smoketest.ddagent.DdAgentSmokeTest'
-  classpath = sourceSets.main.runtimeClasspath
-
-  def btAgent = braintrustAgentJar.map { it.archiveFile.get().asFile.absolutePath }
-  def ddAgentJar = configurations.ddAgent.singleFile
-
-  jvmArgs = [
-    "-javaagent:${ddAgentJar.absolutePath}",
-    "-Ddd.trace.otel.enabled=true",
-    "-Ddd.trace.enabled=true",
-    "-Ddd.trace.agent.url=http://127.0.0.1:18226",
-    "-Ddd.trace.flush.interval=1",
-    "-Dotel.java.global-autoconfigure.enabled=true",
-    "-Dotel.traces.exporter=none",
-    "-Dotel.metrics.exporter=none",
-    "-Dotel.logs.exporter=none",
-    "-Ddd.service=bt-dd-smoke-test",
-    "-Dbraintrust.smoketest.dd.mock.port=18226",
-    "-Dbraintrust.smoketest.bt.mock.port=18227",
-    // "-Ddd.trace.debug=true",
-    "-javaagent:${btAgent.get()}",
-  ]
-
-  // Make sure OTEL/DD environment doesn't leak from the host
-  environment.remove('DD_API_KEY')
-  environment.remove('DD_AGENT_HOST')
-  environment.remove('OTEL_EXPORTER_OTLP_ENDPOINT')
-  environment.remove('OTEL_TRACES_EXPORTER')
-
-  environment 'BT_AGENT_EXPECTED', 'true'
-  environment 'BRAINTRUST_FILTER_AI_SPANS', 'true'
-  environment 'BRAINTRUST_API_URL', 'http://127.0.0.1:18227'
-  environment 'BRAINTRUST_API_KEY', 'test-api-key'
-  environment 'OTEL_TRACES_EXPORTER', 'none'
-  environment 'OTEL_METRICS_EXPORTER', 'none'
-  environment 'OTEL_LOGS_EXPORTER', 'none'
-
-  // ── Caching: declare inputs so Gradle can skip/cache this task ──
-  inputs.files(braintrustAgentJar)
-  inputs.files(configurations.ddAgent)
-  inputs.files(sourceSets.main.output)
-  def markerFile = layout.buildDirectory.file('test-results/dd-agent-first-smoke-test.passed')
-  outputs.file(markerFile)
-
-  doLast {
-    markerFile.get().asFile.tap {
-      parentFile.mkdirs()
-      text = "passed at ${java.time.Instant.now()}"
+def registerDdVersion = { String suffix, ddVersion, int versionIndex, boolean permanent ->
+  // Dependency scanners must not resolve an opt-in configuration without its version.
+  def versionConfigured = permanent || providers.gradleProperty('ddVersion').isPresent()
+  def ddAgent = configurations.create("ddAgent${suffix}") {
+    canBeConsumed = false
+    canBeResolved = versionConfigured
+    transitive = false
+  }
+  def ddRuntime = configurations.create("ddRuntime${suffix}") {
+    canBeConsumed = false
+    canBeResolved = versionConfigured
+    extendsFrom configurations.implementation, configurations.runtimeOnly
+    attributes {
+      attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage, Usage.JAVA_RUNTIME))
     }
+  }
+  dependencies.add(ddAgent.name, ddVersion.map { "com.datadoghq:dd-java-agent:${it}" })
+  dependencies.add(ddRuntime.name, ddVersion.map { "com.datadoghq:dd-trace-api:${it}" })
+
+  def registerSmoke = { String taskName, mode, int ddPort, boolean staging ->
+    def btPort = ddPort + 1
+    tasks.register(taskName, JavaExec) {
+      group = 'verification'
+      description = staging
+          ? "Forwards synthetic DD spans to Braintrust staging (${suffix}); requires staging credentials."
+          : "Runs ${mode.name} against Datadog ${suffix}."
+      dependsOn tasks.named('classes')
+      if (mode.braintrust) {
+        dependsOn braintrustAgentJar
+        inputs.files(braintrustAgentJar)
+      }
+
+      mainClass = "dev.braintrust.smoketest.ddagent.${mode.main}"
+      classpath = files(sourceSets.main.output, ddVersion.map { ddRuntime })
+      jvmArgs = [
+        '-Ddd.trace.enabled=true',
+        "-Ddd.trace.agent.url=http://127.0.0.1:${ddPort}",
+        '-Ddd.trace.flush.interval=1',
+        '-Ddd.service=bt-dd-smoke-test',
+        "-Dbraintrust.smoketest.dd.mock.port=${ddPort}",
+        "-Dbraintrust.smoketest.bt.mock.port=${btPort}",
+        "-Dbraintrust.smoketest.bt.staging=${staging}",
+      ]
+      if (mode.otel) {
+        jvmArgs '-Ddd.trace.otel.enabled=true'
+      }
+      if (mode.braintrust && mode.otel) {
+        jvmArgs '-Dotel.java.global-autoconfigure.enabled=true',
+            '-Dotel.traces.exporter=none', '-Dotel.metrics.exporter=none', '-Dotel.logs.exporter=none'
+      }
+      // Resolve only when this target runs. DD must precede Braintrust in agent order.
+      jvmArgumentProviders.add({
+        def agents = ["-javaagent:${ddAgent.singleFile.absolutePath}".toString()]
+        if (mode.braintrust) {
+          agents.add("-javaagent:${braintrustAgentJar.get().archiveFile.get().asFile.absolutePath}".toString())
+        }
+        agents
+      } as CommandLineArgumentProvider)
+
+      // Local targets never forward externally, even when the host has staging settings.
+      ['DD_API_KEY', 'DD_AGENT_HOST', 'DD_TRACE_OTEL_ENABLED',
+       'OTEL_EXPORTER_OTLP_ENDPOINT', 'OTEL_TRACES_EXPORTER',
+       'BRAINTRUST_SMOKETEST_STAGING_API_URL'].each { environment.remove(it) }
+      environment 'BT_AGENT_EXPECTED', mode.braintrust.toString()
+      environment 'BRAINTRUST_FILTER_AI_SPANS', (mode.braintrust && mode.otel).toString()
+      if (mode.braintrust) {
+        environment 'BRAINTRUST_API_URL', "http://127.0.0.1:${btPort}"
+        environment 'BRAINTRUST_TRACES_PATH', '/otel/v1/traces'
+        if (!staging) {
+          environment 'BRAINTRUST_API_KEY', 'test-api-key'
+          environment.remove('BRAINTRUST_DEFAULT_PROJECT_ID')
+          environment 'BRAINTRUST_DEFAULT_PROJECT_NAME', 'default-java-project'
+        }
+      }
+      if (mode.braintrust && mode.otel) {
+        environment 'OTEL_TRACES_EXPORTER', 'none'
+        environment 'OTEL_METRICS_EXPORTER', 'none'
+        environment 'OTEL_LOGS_EXPORTER', 'none'
+      }
+
+      if (staging) {
+        // Read secrets only at execution, never as task inputs or command-line arguments.
+        doFirst {
+          def required = ['BRAINTRUST_API_URL', 'BRAINTRUST_API_KEY']
+          def values = required.collectEntries { key -> [key, providers.environmentVariable(key).orNull] }
+          def missing = required.findAll { !values[it]?.trim() }
+          if (!missing.isEmpty()) {
+            throw new GradleException("Staging smoke requires environment variables: ${missing.join(', ')}")
+          }
+          URI upstream
+          try {
+            upstream = new URI(values.BRAINTRUST_API_URL)
+          } catch (URISyntaxException ignored) {
+            throw new GradleException('BRAINTRUST_API_URL must be an absolute HTTPS base URL without credentials, query, or fragment.')
+          }
+          if (upstream.scheme != 'https' || !upstream.host || upstream.userInfo != null
+              || upstream.rawQuery != null || upstream.rawFragment != null) {
+            throw new GradleException('BRAINTRUST_API_URL must be an absolute HTTPS base URL without credentials, query, or fragment.')
+          }
+          environment 'BRAINTRUST_SMOKETEST_STAGING_API_URL', values.BRAINTRUST_API_URL
+          environment 'BRAINTRUST_API_KEY', values.BRAINTRUST_API_KEY
+        }
+      }
+
+      inputs.property('ddVersion', ddVersion)
+      // Validate the version before Gradle attempts to resolve the opt-in configurations.
+      inputs.files(ddVersion.map { ddAgent })
+      inputs.files(sourceSets.main.output)
+      if (staging || !permanent) {
+        // Staging uploads and nightly custom-version checks must actually run every time.
+        outputs.upToDateWhen { false }
+      } else {
+        def markerFile = layout.buildDirectory.file("test-results/dd/${ddVersion.get()}/${mode.name}.passed")
+        outputs.file(markerFile)
+        doLast {
+          markerFile.get().asFile.tap {
+            parentFile.mkdirs()
+            text = "passed at ${java.time.Instant.now()}"
+          }
+        }
+      }
+    }
+  }
+
+  def versionSmokeTest = tasks.register("smokeTest${suffix}") {
+    group = 'verification'
+    description = permanent
+        ? "Runs all Datadog smoke modes against ${suffix}."
+        : 'Runs all local Datadog smoke modes using -PddVersion=<version>; always runs.'
+  }
+  modes.eachWithIndex { mode, modeIndex ->
+    // Keep DD's range separate from the OTel smoke project's 18240–18242 ports.
+    def smokeTest = registerSmoke("smokeTest${mode.name}${suffix}", mode,
+        18326 + versionIndex * 6 + modeIndex * 2, false)
+    versionSmokeTest.configure { dependsOn smokeTest }
+  }
+  // Staging exercises the combined-agent forwarding path, with DD still mocked locally.
+  registerSmoke("smokeTestStaging${suffix}", modes[0], 19226 + versionIndex * 2, true)
+  if (permanent) {
+    tasks.named('test').configure { dependsOn versionSmokeTest }
   }
 }
 
-/**
- * Smoke test: DD agent only (no Braintrust agent).
- * Verifies that DD-only assertions pass and OTel assertions are skipped.
- */
-task smokeTestDdOnly(type: JavaExec) {
-  dependsOn classes
-
-  mainClass = 'dev.braintrust.smoketest.ddagent.DdAgentSmokeTest'
-  classpath = sourceSets.main.runtimeClasspath
-
-  def ddAgentJar = configurations.ddAgent.singleFile
-
-  jvmArgs = [
-    "-javaagent:${ddAgentJar.absolutePath}",
-    "-Ddd.trace.otel.enabled=true",
-    "-Ddd.trace.enabled=true",
-    "-Ddd.trace.agent.url=http://127.0.0.1:18228",
-    "-Ddd.trace.flush.interval=1",
-    "-Ddd.service=bt-dd-smoke-test",
-    "-Dbraintrust.smoketest.dd.mock.port=18228",
-  ]
-
-  environment.remove('DD_API_KEY')
-  environment.remove('DD_AGENT_HOST')
-  environment.remove('OTEL_EXPORTER_OTLP_ENDPOINT')
-  environment.remove('OTEL_TRACES_EXPORTER')
-
-  environment 'BT_AGENT_EXPECTED', 'false'
-
-  inputs.files(configurations.ddAgent)
-  inputs.files(sourceSets.main.output)
-  def markerFile = layout.buildDirectory.file('test-results/dd-only-smoke-test.passed')
-  outputs.file(markerFile)
-
-  doLast {
-    markerFile.get().asFile.tap {
-      parentFile.mkdirs()
-      text = "passed at ${java.time.Instant.now()}"
-    }
-  }
+ddVersions.eachWithIndex { ddVersion, versionIndex ->
+  registerDdVersion("V${ddVersion.replace('.', '_')}", providers.provider { ddVersion }, versionIndex, true)
 }
-
-/**
- * Smoke test: DD agent without OTel compatibility mode.
- * Verifies that DD-native tracing (@Trace annotations) still works
- * when dd.trace.otel.enabled is NOT set.
- */
-task smokeTestDdNoOtel(type: JavaExec) {
-  dependsOn braintrustAgentJar, classes
-
-  mainClass = 'dev.braintrust.smoketest.ddagent.DdNoOtelSmokeTest'
-  classpath = sourceSets.main.runtimeClasspath
-
-  def btAgent = braintrustAgentJar.map { it.archiveFile.get().asFile.absolutePath }
-  def ddAgentJar = configurations.ddAgent.singleFile
-
-  jvmArgs = [
-    "-javaagent:${ddAgentJar.absolutePath}",
-    "-Ddd.trace.enabled=true",
-    "-Ddd.trace.agent.url=http://127.0.0.1:18230",
-    "-Ddd.trace.flush.interval=1",
-    "-Ddd.service=bt-dd-smoke-test",
-    "-Dbraintrust.smoketest.dd.mock.port=18230",
-    "-Dbraintrust.smoketest.bt.mock.port=18231",
-    // dd.trace.otel.enabled is intentionally NOT set
-    "-javaagent:${btAgent.get()}",
-  ]
-
-  environment.remove('DD_API_KEY')
-  environment.remove('DD_AGENT_HOST')
-  environment.remove('OTEL_EXPORTER_OTLP_ENDPOINT')
-  environment.remove('OTEL_TRACES_EXPORTER')
-
-  environment 'BT_AGENT_EXPECTED', 'true'
-  environment 'BRAINTRUST_API_URL', 'http://127.0.0.1:18231'
-  environment 'BRAINTRUST_API_KEY', 'test-api-key'
-
-  inputs.files(braintrustAgentJar)
-  inputs.files(configurations.ddAgent)
-  inputs.files(sourceSets.main.output)
-  def markerFile = layout.buildDirectory.file('test-results/dd-no-otel-smoke-test.passed')
-  outputs.file(markerFile)
-
-  doLast {
-    markerFile.get().asFile.tap {
-      parentFile.mkdirs()
-      text = "passed at ${java.time.Instant.now()}"
-    }
-  }
-}
-
-test.dependsOn smokeTestDdOnly, smokeTestDDAgentFirst, smokeTestDdNoOtel
+def customDdVersion = providers.gradleProperty('ddVersion').orElse(providers.provider {
+  throw new GradleException('Custom Datadog smoke targets require -PddVersion=<version>.')
+})
+registerDdVersion('Custom', customDdVersion, ddVersions.size(), false)

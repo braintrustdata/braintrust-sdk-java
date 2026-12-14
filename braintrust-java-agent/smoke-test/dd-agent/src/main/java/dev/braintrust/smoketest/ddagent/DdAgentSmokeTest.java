@@ -12,11 +12,13 @@ import io.opentelemetry.api.trace.*;
 import io.opentelemetry.context.Context;
 import io.opentelemetry.context.propagation.TextMapGetter;
 import io.opentelemetry.context.propagation.TextMapPropagator;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -47,8 +49,22 @@ public class DdAgentSmokeTest {
      */
     static final Boolean BT_AGENT_EXPECTED = parseBooleanEnv("BT_AGENT_EXPECTED");
 
+    /** Only explicit staging tasks enable forwarding; normal smoke tests stay fully local. */
+    static final boolean BT_STAGING = Boolean.getBoolean("braintrust.smoketest.bt.staging");
+
     public static void main(String[] args) throws Exception {
         assertBtAgentDetection();
+
+        URI upstreamTraceEndpoint = null;
+        if (BT_STAGING) {
+            assertTrue(BT_AGENT_ENABLED, "staging smoke requires the Braintrust agent");
+            String stagingApiUrl = System.getenv("BRAINTRUST_SMOKETEST_STAGING_API_URL");
+            assertTrue(
+                    stagingApiUrl != null && !stagingApiUrl.isBlank(),
+                    "staging smoke requires BRAINTRUST_SMOKETEST_STAGING_API_URL");
+            upstreamTraceEndpoint =
+                    URI.create(stagingApiUrl.replaceAll("/+$", "") + "/otel/v1/traces");
+        }
 
         System.out.println(
                 "[smoke-test] Braintrust agent: "
@@ -60,25 +76,35 @@ public class DdAgentSmokeTest {
         var mockDdServer = new MockDdAgentServer(1, MOCK_DD_AGENT_PORT);
         mockDdServer.start();
 
-        // Start mock Braintrust backend to capture OTLP trace exports.
-        // When the BT agent is present, we expect at least 1 trace export request.
-        var mockBtBackend =
-                new MockBraintrustBackend(BT_AGENT_ENABLED ? 1 : 0, MOCK_BT_BACKEND_PORT);
-        mockBtBackend.start();
-
+        MockBraintrustBackend mockBtBackend = null;
         try {
+            // Include startup in cleanup: a bind failure must not leave the DD server alive.
+            // Staging accepts payloads only after forwarding succeeds.
+            mockBtBackend =
+                    new MockBraintrustBackend(
+                            BT_AGENT_ENABLED ? 1 : 0, MOCK_BT_BACKEND_PORT, upstreamTraceEndpoint);
+            mockBtBackend.start();
+
             OpenTelemetry otel = GlobalOpenTelemetry.get();
             assertDdShimInstalled(otel);
 
             assertOtelTraces(otel, mockDdServer, mockBtBackend);
             assertDistributedTrace(otel, mockDdServer);
+            if (BT_STAGING) {
+                for (String spanName :
+                        List.of("distributed-trace-entry", "distributed-trace-child")) {
+                    assertTrue(
+                            mockBtBackend.awaitSpan(spanName, 30, TimeUnit.SECONDS),
+                            "timed out waiting for staging to accept " + spanName);
+                }
+            }
             assertOtelLogs(otel);
             assertOtelMetrics(otel);
 
             System.out.println("=== Smoke test passed ===");
         } finally {
             mockDdServer.stop();
-            mockBtBackend.stop();
+            if (mockBtBackend != null) mockBtBackend.stop();
         }
     }
 
@@ -156,7 +182,9 @@ public class DdAgentSmokeTest {
         // Simulate an incoming remote parent (e.g., from a traceparent header).
         SpanContext remoteParent =
                 SpanContext.createFromRemoteParent(
-                        "aabbccddaabbccddaabbccddaabbccdd",
+                        BT_STAGING
+                                ? UUID.randomUUID().toString().replace("-", "")
+                                : "aabbccddaabbccddaabbccddaabbccdd",
                         "1234567812345678",
                         TraceFlags.getSampled(),
                         TraceState.getDefault());
