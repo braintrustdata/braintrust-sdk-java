@@ -1,0 +1,46 @@
+{
+  "id" : "1f83cb61-17c2-316a-9b03-eda86fda2370",
+  "name" : "v1_dataset",
+  "request" : {
+    "urlPath" : "/v1/dataset",
+    "method" : "GET",
+    "queryParameters" : {
+      "dataset_name" : {
+        "hasExactly" : [ {
+          "equalTo" : "food"
+        } ]
+      },
+      "project_name" : {
+        "hasExactly" : [ {
+          "equalTo" : "java-unit-test"
+        } ]
+      }
+    }
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_dataset-3f6097220121.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "Date" : "Tue, 15 Dec 2026 19:49:05 GMT",
+      "Via" : "1.1 04efc78121acf5d40974e6a71bebce20.cloudfront.net (CloudFront)",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "Cache-Control" : "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "ETag" : "W/\"13a-eLtgbJfKc7jJ88Dx26MAIlt+WAM\"",
+      "Access-Control-Allow-Credentials" : "true",
+      "X-Amz-Cf-Id" : "tOpFR0XUuZlP-piMFV6j811iFUzwUZxsFgjYHF9EuOnh9_aQXYNkHw==",
+      "Vary" : "Origin, Accept-Encoding",
+      "Expires" : "0",
+      "Surrogate-Control" : "no-store",
+      "Content-Type" : "application/json; charset=utf-8"
+    }
+  },
+  "uuid" : "1f83cb61-17c2-316a-9b03-eda86fda2370",
+  "persistent" : true,
+  "scenarioName" : "scenario-18-v1-dataset",
+  "requiredScenarioState" : "Started",
+  "newScenarioState" : "scenario-18-v1-dataset-2",
+  "insertionIndex" : 100
+}

@@ -1,0 +1,41 @@
+{
+  "id" : "da5cd59f-231b-3152-8d85-0030aa1f78ca",
+  "name" : "v1_experiment",
+  "request" : {
+    "urlPath" : "/v1/experiment",
+    "method" : "GET",
+    "queryParameters" : {
+      "project_id" : {
+        "hasExactly" : [ {
+          "equalTo" : "f1e858a4-58e3-408f-983f-016760d7fa25"
+        } ]
+      }
+    }
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_experiment-c4dafff39528.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "Date" : "Tue, 15 Dec 2026 19:49:10 GMT",
+      "Via" : "1.1 bef90eae512e70457d6a8a77b097a124.cloudfront.net (CloudFront)",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "Cache-Control" : "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "ETag" : "W/\"60d9-b++TFwDxzR9b6GiUh7Qv4RM1tZg\"",
+      "Access-Control-Allow-Credentials" : "true",
+      "X-Amz-Cf-Id" : "LPv01LuQE2hbDQADaI2pGy2XZzny74hDZSYJdmA9nBT0pHpQnKBL0w==",
+      "Vary" : "Origin, Accept-Encoding",
+      "Expires" : "0",
+      "Surrogate-Control" : "no-store",
+      "Content-Type" : "application/json; charset=utf-8"
+    }
+  },
+  "uuid" : "da5cd59f-231b-3152-8d85-0030aa1f78ca",
+  "persistent" : true,
+  "scenarioName" : "scenario-14-v1-experiment",
+  "requiredScenarioState" : "Started",
+  "newScenarioState" : "scenario-14-v1-experiment-2",
+  "insertionIndex" : 83
+}

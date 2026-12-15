@@ -19,8 +19,8 @@
     "status" : 200,
     "bodyFileName" : "model_us.anthropic.claude-haiku-4-5-20251001-v10_converse-stream-7036d5c4e7a0.txt",
     "headers" : {
-      "x-amzn-RequestId" : "9b55dcec-b3e6-438d-8d3d-ff4b4c83ba73",
-      "Date" : "Sat, 07 Nov 2026 05:46:01 GMT",
+      "x-amzn-RequestId" : "703dae62-06b9-4696-8b02-ab155456fc82",
+      "Date" : "Tue, 15 Dec 2026 19:55:10 GMT",
       "Content-Type" : "application/vnd.amazon.eventstream"
     }
   },

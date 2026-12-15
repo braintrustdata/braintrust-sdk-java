@@ -1,0 +1,41 @@
+{
+  "id" : "3282f232-1561-3d2c-9299-edb732eb0316",
+  "name" : "v1_function_7a164cb2-6c74-4de7-aa86-6b28c464ab28_invoke",
+  "request" : {
+    "url" : "/v1/function/7a164cb2-6c74-4de7-aa86-6b28c464ab28/invoke",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"input\":{\"input\":\"apple\",\"output\":\"java-fruit\",\"expected\":\"fruit\",\"metadata\":{}},\"expected\":null,\"messages\":[],\"parent\":{\"object_type\":\"playground_logs\",\"object_id\":\"ceea7422-3507-4d1c-a5f7-7acf41d9fac2\",\"row_ids\":{\"id\":\"otel\",\"span_id\":\"55d74d621dd9b23a\",\"root_span_id\":\"6b5fe87a663b6f85a1259cfa3b56db5f\"}},\"mcp_auth\":{}}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_function_7a164cb2-6c74-4de7-aa86-6b28c464ab28_invoke-5f33e7fcefb0.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "x-bt-function-creds-cached" : "MISS",
+      "Date" : "Tue, 15 Dec 2026 19:48:47 GMT",
+      "Via" : "1.1 a6be96637dfcb93ee417719bb21d57d0.cloudfront.net (CloudFront)",
+      "x-bt-span-export" : "AwMDAc7qdCI1B00cpfd6z0HZ+sICUCgbwYILTseerkjM56UdHQP8xKG+gkxA1IvSJ5O+76/meyJyb290X3NwYW5faWQiOiI2YjVmZTg3YTY2M2I2Zjg1YTEyNTljZmEzYjU2ZGI1ZiJ9",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-span-id,x-bt-span-export,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "Access-Control-Allow-Credentials" : "true",
+      "X-Amz-Cf-Id" : "ZT8JZ8yC62kfazPwVU8FJn3PXT7mFK2JL-A4QhuRwPWebGaImiNrJQ==",
+      "Vary" : "Origin",
+      "x-bt-span-id" : "50281bc1-820b-4ec7-9eae-48cce7a51d1d",
+      "x-bt-function-meta-cached" : "MISS",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "3282f232-1561-3d2c-9299-edb732eb0316",
+  "persistent" : true,
+  "insertionIndex" : 172
+}

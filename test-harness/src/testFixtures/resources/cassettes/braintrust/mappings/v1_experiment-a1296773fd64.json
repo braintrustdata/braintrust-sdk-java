@@ -21,14 +21,14 @@
     "headers" : {
       "X-Cache" : "Miss from cloudfront",
       "X-Amz-Cf-Pop" : "SEA900-P9",
-      "Date" : "Sat, 07 Nov 2026 05:42:10 GMT",
-      "Via" : "1.1 d49bde7225e80ca0dc457ff2b8b4343e.cloudfront.net (CloudFront)",
+      "Date" : "Tue, 15 Dec 2026 19:49:03 GMT",
+      "Via" : "1.1 2772a76c066120d1905e8bfcd08c4d1c.cloudfront.net (CloudFront)",
       "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
       "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
       "Cache-Control" : "no-store, no-cache, must-revalidate, proxy-revalidate",
       "ETag" : "W/\"1d6-o5VGeBLncWhhFTItbGvxP0e28oQ\"",
       "Access-Control-Allow-Credentials" : "true",
-      "X-Amz-Cf-Id" : "jmQNTGW82FPUkolh73MXK_qrL67dZqI8aIsg0uzjVWyDnffGDp19mQ==",
+      "X-Amz-Cf-Id" : "Q-E8iwy4c_OtYkEvaT_m4P-DfBxNleD_MHKlnSpRNK5VierA5VuvWQ==",
       "Vary" : "Origin, Accept-Encoding",
       "Expires" : "0",
       "Surrogate-Control" : "no-store",
@@ -37,5 +37,5 @@
   },
   "uuid" : "c24486a2-2de0-3d14-b3cf-aa8755b0ab63",
   "persistent" : true,
-  "insertionIndex" : 94
+  "insertionIndex" : 109
 }

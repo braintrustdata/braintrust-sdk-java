@@ -1,0 +1,55 @@
+{
+  "id" : "6a4341db-6599-31fa-91d6-6551ec53e7f0",
+  "name" : "chat_completions",
+  "request" : {
+    "url" : "/chat/completions",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\n  \"model\" : \"gpt-6-luna\",\n  \"messages\" : [ {\n    \"role\" : \"system\",\n    \"content\" : \"you are a concise assistant\"\n  }, {\n    \"role\" : \"user\",\n    \"content\" : \"Say hello in one word.\"\n  } ],\n  \"temperature\" : 0.0,\n  \"n\" : 2,\n  \"stream\" : true,\n  \"stream_options\" : {\n    \"include_usage\" : true\n  },\n  \"max_completion_tokens\" : 100,\n  \"reasoning_effort\" : \"none\"\n}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "chat_completions-c1272b055914.txt",
+    "headers" : {
+      "Server" : "cloudflare",
+      "x-sd-routed-to" : "u118",
+      "x-ratelimit-reset-tokens" : "0s",
+      "set-cookie" : "__cf_bm=KkbC_K4wP6WsTBaVRF5orFQnXDM2uHPcLRBq.oHSf3I-1797364226.386593-1.0.1.1-LkP1J3op3hLr_Z0qTgd8.b0B53UMZ9U4MpMCw.oEXLm1Vsp5vUmK1OhRhfbEVxTgvS0FiNr9MP9lRm8T53FF82wvlOqN.NAbhZM7vqRX0tigHjE8A4LfMjQOWehHadzZ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Tue, 15 Dec 2026 20:20:27 GMT",
+      "Access-Control-Expose-Headers" : [ "CF-Ray", "X-Request-ID", "CF-Ray" ],
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains; preload",
+      "x-sd-route-type" : "1",
+      "openai-project" : "proj_vsCSXafhhByzWOThMrJcZiw9",
+      "Content-Type" : "text/event-stream; charset=utf-8",
+      "x-request-id" : "req_e7d085021c2d4b9295f190e70b8fc162",
+      "x-ratelimit-limit-tokens" : "180000000",
+      "openai-organization" : "braintrust-data",
+      "CF-Ray" : "a6a7fa2eee7c05ac-SEA",
+      "X-Content-Type-Options" : "nosniff",
+      "x-ratelimit-reset-requests" : "2ms",
+      "x-ratelimit-remaining-tokens" : "179999985",
+      "x-openai-proxy-wasm" : "v0.1",
+      "x-ratelimit-remaining-requests" : "29999",
+      "Date" : "Tue, 15 Dec 2026 19:50:27 GMT",
+      "CF-Cache-Status" : "DYNAMIC",
+      "x-ratelimit-limit-requests" : "30000",
+      "openai-version" : "2020-10-01",
+      "openai-processing-ms" : "572",
+      "Vary" : "Origin",
+      "alt-svc" : "h3=\":443\"; ma=86400",
+      "x-sd-band" : "0"
+    }
+  },
+  "uuid" : "6a4341db-6599-31fa-91d6-6551ec53e7f0",
+  "persistent" : true,
+  "scenarioName" : "scenario-6-chat-completions",
+  "requiredScenarioState" : "scenario-6-chat-completions-2",
+  "insertionIndex" : 28
+}

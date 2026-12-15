@@ -1,0 +1,47 @@
+{
+  "id" : "00de8d88-dbf4-33de-9cd9-7d62fd35ebb3",
+  "name" : "v1_dataset_b9356d7d-1a96-4f96-9d41-276e9ebd6afe_fetch",
+  "request" : {
+    "url" : "/v1/dataset/b9356d7d-1a96-4f96-9d41-276e9ebd6afe/fetch",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"limit\":512,\"cursor\":\"agOGZGQDAAA\",\"version\":\"1000197155625133059\"}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_dataset_b9356d7d-1a96-4f96-9d41-276e9ebd6afe_fetch-e5d5c1da52fd.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "x-bt-count" : "0",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "x-bt-brainstore-duration-ms" : "60",
+      "x-bt-api-duration-ms" : "64",
+      "Date" : "Tue, 15 Dec 2026 19:49:06 GMT",
+      "Via" : "1.1 b54238be18861f9bb1272bf1cb10e040.cloudfront.net (CloudFront)",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "Cache-Control" : "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "Access-Control-Allow-Credentials" : "true",
+      "x-bt-internal-trace-id" : "b5e941009ba5991fa3a4811b6fa984af",
+      "X-Amz-Cf-Id" : "jIAdJZnoVLW7eSDT2eYh9yfjuSwCb0XMHYL_LeQLlEIjs1fFG__0bw==",
+      "Vary" : "Origin",
+      "Expires" : "0",
+      "Surrogate-Control" : "no-store",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "00de8d88-dbf4-33de-9cd9-7d62fd35ebb3",
+  "persistent" : true,
+  "scenarioName" : "scenario-15-v1-dataset-b9356d7d-1a96-4f96-9d41-276e9ebd6afe-fetch",
+  "requiredScenarioState" : "Started",
+  "newScenarioState" : "scenario-15-v1-dataset-b9356d7d-1a96-4f96-9d41-276e9ebd6afe-fetch-2",
+  "insertionIndex" : 97
+}

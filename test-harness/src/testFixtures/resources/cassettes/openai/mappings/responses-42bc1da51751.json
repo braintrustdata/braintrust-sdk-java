@@ -1,0 +1,48 @@
+{
+  "id" : "28bb4cf9-e82b-310e-b985-a42ac7a33a94",
+  "name" : "responses",
+  "request" : {
+    "url" : "/responses",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\n  \"model\" : \"gpt-6-luna\",\n  \"input\" : [ {\n    \"type\" : \"message\",\n    \"role\" : \"user\",\n    \"content\" : [ {\n      \"type\" : \"input_text\",\n      \"text\" : \"Look at this sequence: 2, 6, 12, 20, 30. What is the pattern and what would be the formula for the nth term?\\n\"\n    } ]\n  }, {\n    \"type\" : \"reasoning\",\n    \"encrypted_content\" : \"gAAAAABrIZoe9L4NQO_mK3-9jASDeoIX24bWruufZCMpZPSToQnJFKBHyoFci2VU322qxmQ1yUBxQE1bam95qPkN4isVW_iVtaS2gEZPFmxfWJ4kVL6Ay71PfeheooipLpCyyhMzdF_2Txdy5xDMHokhIjav8-38q1VS-sqDENfJpRc9kQPVJYlpH4VDdCaqYIrLb41wiK_VAx92R2nGFVOFOCKVVf7xADLBa_FxpKz7nnXXAAIgEU9ygNfGN-6emxAuBnbej5wMNR5D1bw32ipY49bPK4ivHzzsJJx8MaCoP2X7t_-D4Xh7sANwi0l5Gs67lFRw0RPRwnudUMphhKcstOiaAMsxG__A6GgcZQYbRH7wbQyjy3mPgUIpIYXSL2sRnbuHBnAYSz1dNOMrQoFiB5Laf4uPVqwUrnYY0EkShmzdGDD3L6fSDx_Ky9Hc95dqZkUc9SNBHnuOLDwunE-8es6YcGWgRr18J3lWLBLMA5yCG_nV6N4TPzP2qdrJE79JeP9J8QmbTRCoIpDN3T8ZLWiN_ZygATwZuWf5ua8SXZ91VezbnwELDdY5FT4NJQh5rWaPbMHDk5W1QaOGR97eCOU4fsydP4W8cWyN3OuhIHocgvnku3nEE-Uay1ZzTD8omgMAtsnSfUnWjRHJNF2XrI-ZV5zoer9VIN1jWPJYTD_uoPY62mOJelIeTlcO9FmwWF003MOQSi0Mbq1-m6sz7foMJeVqA6BKOmdo2ipV7PKg1vDfHUayUvQrN5usCuw9J6jEtlNCINSHPKk4L_os72HKQFsKj5m8l7C-ePAhf7kdBmNnjt0rouP5VZ1yQ5eCdm-yKd9DPVX0xZCNQsRBFqRARhvcko0g9t09BpcXwhcj3spWlM05cbXDB5TzS_BE4WUcxJlqR4RY9Ms5wa2a5pjAfm_Q2lHIN7N6F05A8uvTI1NeTy2rlz_0d1kVyb0tFNlney6bntFhTFk8TEF0ZAjyXXRsOaTSMO7XPfRBIMLRFaugmStmyJ9NeNQkc20ZIZxEZ3sbJF1qn9VuJRqwc-qZvT8m2okVsNFdSc1I95mRY9F7l-K0rp2SrUA1y9b-yerszmKlrsN6nRCQ4DEl_-NNAWHYYg7d6q0uV-y272yPQ7i7bBHLGkAQZZEHpbgLtvsq9y7QNYnXABcCzOnF9WNmesE2ikqArAUn90px7WYOK0gXJW-VIXa-ir53sf99rBSFhN07dUTiOEOGf1IpbKS1pzpuH8PevCLJ6OvvU8kjRiOW4qqPDjzbzMX-WGivw-NWcB07s59qke8vh19J_jpens0vwMD2XqssleHOsZ1g-2vHI5Rp-rAlU6WW-Ac-ZDvFjuq4_QtkCuOzaprVoonRkKFmJZ_IvaP_jBpsOuiKPbQjGOwpra2qfmic8yVCjgtVFaSa3RFm4EerJ9wT1RBx9Zk80EcU3J7D0RVhtryfNpb8nSFyWv-p1vGXnCTnOKI9n82eKQHXGciIqZk046Na0CLSRgH5m7a9MT_fH09p7Ye5xXbvsMkQHzl26tlvcVArxrOUSUsDIEqA2X4nNxgcr5yzY6CjSR6gF1m6-quZI1trYAH6R8o0laTi4RvA0XRM5nP2fkMFZ5AUwVbJ_yAA3QJj-x8zzwrMWhQWYgHvDwj-Kviuca47NdXI6Mwagx7ey-or_DI4K1GQVPg0PpegBPZsIsy2OP7HKJbCzso0FtE9wqJGyFH7EKviE6Cao1gh71ykZ3xvhKX3LSyIWUXbc8mVNqH-d5TpCSEyy14fBtCZgAFnx4rc7xAYWuZK0vG8vCdUwwPGADLjRbz8MHQAJZVkFSUdnnpjzlp5QYPTddgmIavCH1dGXwkxZFo_Ej-KlCcxlSRb2s2U49oHRcYMbMovUq7ifUY7vZLVQ9cgt0GuRLwJrzpBusiTQcyzTk1TVSIDrfXOjYefaVA0jpaYVebvb2xVJlf8f_97uh4z89L2hhbNsXmn6XnbAS4zRw1Wvjs12h88JD3cOcOdcqCN1xni_LNdE_tgkAh6dtP_vT4WeISncEJGMixo_AGin4KZgY6OlNpCkYuDCGgVf5vJSjzt9b8KL1_h7sz9F-lVoNIB0q4gO9GJv34N2v-PlVkdr_WvQZUan2sL5frljXHCjdCkbluCWd9hOLLMUe8S4AEnYg4W7hTWDLt1jgvSZvPPSBEJrXfLz2Et7_g6ygx1-z8dS4Wam8oI2ENulXR7_Rg7RPDmxkBexBkvfRvBRCW_4nrzMmOSVZwyn9JRpyfZUB4DixZFqEmqO0onMQzbpJ12tSZ2XreZ6d5B9Z51UzxqPKpY_dMw8BleVzM5t08uK5aupaJSNvN7SHEET-aJJUv5ViVvCuqytoEWGNd6EqqXqGt3vfiq6qsTgKyWeOEkENH--glj7ILSj6Ra5Y-0ljToURoPWFgxGjFmpMduL77NPft3Re1hd8Zb4ESEcpglAqIfFEyYfYsGH4oY_wu63iTs51Hr3WHXeH9LHo-jTGLEu5lnxiZkDPHADNTdhYi9bzcEAHZlP9leLYHmhhL_aUZYc7paFjazXMTF00sFLLowN2PrjMJfC3ei3pyZsAuYv6m-DQWj_pihu876CjTc9_oKFQ-GQwMZhJJHAbi7DEUo43IzCb8EkrJuyGi7or3VklweekUcSLiQEY0GwDWIyn4T0uxTY2wTWgBd8vJKwKNMHGrBnyJEqHkgOPJSFNLmBDMVYh8K7BKN22JRNL3_25EtdAVzUQWpzHw_cHhDg_ocVD_W7DUz7d2dBct_KnyuzXiDkMosJBbSstbfzwjPNZnkVN3oZVemJTPmtF6UAU4ZdQeUfUJMDBeJg-ArkhxDLe5OUGSHqQ6x0kj88ds566VZfrjLWA8_iQmPYbr9QpVhuNFCNK2W4SCWzL4sN-ScOvVDifJOcYyMGeJJ3m88XQwkF0zmk7OtFjWbxPcbNThpepL4Qad02KQd4u67jstW_lhTu8GBTGpObeO3C0TOZ_QWWARF_EAhomIUPd3IpmdB1LfBkoCFDS-PbnORyLTyS9_ckPaLEmHg-kERQuJdbRDuYg25wb4i9Q0VWzWf8na99PfE-n6jGK3Fj5rl90a3swl1loP86nq3r3b4I3NK0c9kPpWXlpbsZUUnqzJVoycNGZjbTnLc87AVIU7tL19rmuDLF7TZ_Uy0gBobMOh0-GOoRea8Lzh5nfzasH_pRFW5xpkM\",\n    \"summary\" : [ {\n      \"type\" : \"summary_text\",\n      \"text\" : \"**Explaining sequence differences**\\n\\nI need to clarify the ambiguity around the sequence differences, specifically for 4, 6, 8, and 10. The second differences seem to be 2, which likely follows the formula n(n+1), where n starts from 1: so 1*2=2, 2*3=6, and so forth. I should also explain that a finite sequence doesn't uniquely determine a pattern, but there is a natural pattern emerging here!\"\n    } ]\n  }, {\n    \"type\" : \"message\",\n    \"role\" : \"assistant\",\n    \"content\" : [ {\n      \"type\" : \"output_text\",\n      \"text\" : \"The differences are \\\\(4, 6, 8, 10\\\\), increasing by 2 each time. The terms follow \\\\(1\\\\cdot2,\\\\;2\\\\cdot3,\\\\;3\\\\cdot4,\\\\ldots\\\\), so the \\\\(n\\\\)th term is\\n\\n\\\\[\\na_n = n(n+1),\\n\\\\]\\n\\ntaking the first term as \\\\(n=1\\\\). Like any finite sequence, other patterns could fit, but this is the simplest natural one.\"\n    } ]\n  }, {\n    \"type\" : \"message\",\n    \"role\" : \"user\",\n    \"content\" : [ {\n      \"type\" : \"input_text\",\n      \"text\" : \"Using the pattern you discovered, what would be the 10th term? And can you find the sum of the first 10 terms?\"\n    } ]\n  } ],\n  \"stream\" : false,\n  \"store\" : false,\n  \"include\" : [ \"reasoning.encrypted_content\" ],\n  \"reasoning\" : {\n    \"effort\" : \"high\",\n    \"summary\" : \"detailed\"\n  }\n}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "responses-42bc1da51751.json",
+    "headers" : {
+      "x-request-id" : "req_a20d6e190e84425ebd767b31e9c4d65c",
+      "x-ratelimit-limit-tokens" : "180000000",
+      "openai-organization" : "braintrust-data",
+      "Server" : "cloudflare",
+      "CF-Ray" : "a6a7fae05c36a34e-SEA",
+      "X-Content-Type-Options" : "nosniff",
+      "x-ratelimit-reset-requests" : "2ms",
+      "x-ratelimit-remaining-tokens" : "180000000",
+      "x-ratelimit-remaining-requests" : "29999",
+      "Date" : "Tue, 15 Dec 2026 19:50:57 GMT",
+      "x-ratelimit-reset-tokens" : "0s",
+      "access-control-expose-headers" : [ "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason", "CF-Ray", "CF-Ray" ],
+      "set-cookie" : "__cf_bm=e56yh7efL9IotflwMnF90gP8zaKIvwQl37EwqTBnyw8-1797364254.7787123-1.0.1.1-XvZize8YpDquQ4EnWoDUuzVubC6jfolK8f_UkO95pBDxnDqWFzRX7Lt7FVH8omC8I0.8.pB0nC3V9bz1iPJuXS.ALN9vP6.lU1k4OQvSyGFB08I33GMAR2Ywr3FJFhZk; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Tue, 15 Dec 2026 20:20:57 GMT",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains; preload",
+      "CF-Cache-Status" : "DYNAMIC",
+      "x-ratelimit-limit-requests" : "30000",
+      "openai-version" : "2020-10-01",
+      "openai-processing-ms" : "2361",
+      "alt-svc" : "h3=\":443\"; ma=86400",
+      "openai-project" : "proj_vsCSXafhhByzWOThMrJcZiw9",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "28bb4cf9-e82b-310e-b985-a42ac7a33a94",
+  "persistent" : true,
+  "insertionIndex" : 3
+}

@@ -1,39 +1,39 @@
 {
-  "id": "resp_0646413f10c0d8c3016aeeba656c5c87d0b1466433bfdb9c07",
-  "object": "response",
-  "created_at": 1794030181,
-  "status": "completed",
   "access_programs": null,
   "background": false,
   "billing": {
     "payer": "developer"
   },
-  "completed_at": 1794030182,
+  "completed_at": 1797364223,
+  "created_at": 1797364222,
   "error": null,
   "frequency_penalty": 0.0,
+  "id": "resp_0aba802d74d2172c016b2199fecb5487d0891c50ecbee9e926",
   "image": {
     "context_compression": "disabled"
   },
   "incomplete_details": null,
+  "input_transformations": [],
   "instructions": "Reply with one word.",
   "max_output_tokens": null,
   "max_tool_calls": null,
   "model": "gpt-4o-mini-2024-07-18",
   "moderation": null,
+  "object": "response",
   "output": [
     {
-      "id": "msg_0646413f10c0d8c3016aeeba660b0087d0a8bad72aaac911ea",
-      "type": "message",
-      "status": "completed",
       "content": [
         {
-          "type": "output_text",
           "annotations": [],
           "logprobs": [],
-          "text": "Paris."
+          "text": "Paris.",
+          "type": "output_text"
         }
       ],
-      "role": "assistant"
+      "id": "msg_0aba802d74d2172c016b2199ff192887d0ac77ce55e5b5e3b2",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
     }
   ],
   "parallel_tool_calls": true,
@@ -48,6 +48,7 @@
   },
   "safety_identifier": null,
   "service_tier": "default",
+  "status": "completed",
   "store": false,
   "temperature": 1.0,
   "text": {
@@ -83,6 +84,10 @@
     "input_tokens": 23,
     "input_tokens_details": {
       "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
       "cached_tokens": 0
     },
     "output_tokens": 3,

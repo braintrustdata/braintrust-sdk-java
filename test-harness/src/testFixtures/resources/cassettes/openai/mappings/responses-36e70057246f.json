@@ -1,0 +1,48 @@
+{
+  "id" : "7bf76eb9-3a7d-3ded-8b12-b8f814e2a0f5",
+  "name" : "responses",
+  "request" : {
+    "url" : "/responses",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"input\":[{\"role\":\"user\",\"content\":\"Look at this sequence: 2, 6, 12, 20, 30. What is the pattern and what would be the formula for the nth term?\\n\"},{\"id\":\"rs_04d34ec17ff91381016b219a0dcd4487d082cf580753fc23ea\",\"summary\":[{\"text\":\"**Explaining product sequences**\\n\\nI need to clarify an ambiguous sequence involving products like n(n+1): starting from 1*2=2, moving to 2*3=6, 3*4=12, 4*5=20, and so on. The nth term here is n(n+1), beginning with n=1. I notice the differences between consecutive terms are 4, 6, 8, and 10. It's worth noting that a finite sequence doesn't uniquely define a pattern, but it's a natural approach to formulate this.\",\"type\":\"summary_text\"}],\"type\":\"reasoning\",\"encrypted_content\":\"gAAAAABrIZoT-v1bE2PMeg68Ke8XJfWVg-ePEiFSGUxIg1B_Zlw4aJCUeE0I9ONuicwnw8Dxhu1AUvUPc2JXSet1rTeOWkxnWr6UhvY7TNjbZ0RlGU4rz-kqSw_xTonKaYrjIqPEwRRq2Hz9cAd5lTwXbLpkYMrKNmXRP0as0Qo08CWEi3yyx5pZLfWWgoASPKv1u5xgYECPGciETCWoB1V3Hrzfu4ddRXCUE2NliTQ9sTpNA2qMvcnWmjclblmJ4PeFOx2Aqg6vsenr1ZtT3LHRrdZt6FI2QyqOgkXpmMGzz6sD1TxxD8DTFjhO6TWdzXmDgFc5rGFrgtXdAMcL7sO-58hsBZ-mUPHLqgzIJcfadHZEHHPtYZMJEWCCQTclaMZeXLoWARJTAx0V5SU0W0VwpZmKqgAQEUzNZuo8HU7k1rFLVel42OEHPeKZHyaCY3kIG5YlW-E6Vx6NstGCPjnTmvmJSR_sNI34BcOZXfymB7DjFVZhXUVLraBoZwzwmm-EfsK27UKa66FdK0Hd73NthX5lhHMUFMPaNcGfm8fnwwGY-WFQBupPMqK6ZUtP3xXw5vmkpY2A0J8A28iWIMsAoZGESGS15LG8QmdTnyh1PSjXsuggl2wGBXExuB-xOP6b4Cv288xFZWAj6lheBZ5GGw7VZhsuT3lJkZxrHit7x5FFnR9kwIfC9OymxXnbN4rZS6BkZo20r8I7zijnJzKHy8EDL-PD5L6XNxpn1iJdIpljpf8PF789tHTPjrRVwJOnF2T0mVwBJQTHMjoFpsDCGjZO3kgdZ-ZeqvyiwaJS20TS8NX6hkk2ppFJ8O4ESIKKECsU5KpABynenfxKyVWcMRR4w4Ppfm8iZUOm2wLL_99yM6Jn3xyBH1KU3A2-ryIJy_6cl3QhE93x4yBa5vmfwP23LIYcgnO6p8cybrhtdig8sedED6UnsRMyoA43-iZCOl_hPy6i4Suj796lQQIwAt3Hv6imk0F1gIdbHAcv-40-mgK2C553_bWqM6emhUB37a1L7ttpevbDjPjr19OryhhNHXM_wmU9W6fcbz86hZH8nIACxXfbyCjI5PhiIhjYsd1Nc-iXCs7JOCxfQ5YTVWvpqVooEIqvE0dG0pfCEmGh22YO1RLJ1dvxm5foTQxsHRKA4R_jy6-1WXMa2bOuggMKvqOpHNU5jo1vI0UYSbpxddVxSP0zPxFnZxbYqlIuV3fFYFt8r7Uhw5jep-aHMttVRa_3Ny-0phRi2PsiToO2p0YNz0m_35epNgAj5vMzG4E6aN5uAezUWuA2XF6HzCtJCaEB_WQr9PoByjtPc772L3H4tUfFWX-DLJGuB-joj-8Wah56poE_EBx7ICXc76rQtDV4Dvvu55LPuKqqR6_c6NengFRDBnQ5sJm8QXszmiJLdNGnWmXkmfvrvfAL7a4NeWqIwwFSDQVzWKOTTVmlr7-ZFz9h8gOWwqZTDIGhs-E_BjO0_67tqrmQmILd6zE4lQZBARKhImNwlgzK6bBfwmkcRCp_H1NLU3Zye2XFc2PHBhsaMuuVXDckOdGf-ANFV9C6QQ21ZrLXVO3Fcnc4m3sHGolRyuyqSCCfBHm5DUU7o6DkJZdMTaYBwGZmEhEZrcCRqijuocQ0stJUTVtBg_66om9zaBDMuagb4ipzl2QHB4jNAXBQRSNvRwBxT7BqtsMnm6UTIII1YzxDxrV1pdE8GhuVoYLW5OMvPlaYDjvrmRC1WLiVk7ePxYEnzeTp-gCr0nnkl98xOb6KKhfQfT-AAiw7g9CXznjq7BqbLg-2u5hLshfbRwB4I94CGJLYJiGKjd6PIgb3V3ab9ApZqEgjZnfF-kCbzEjaQMXR4UTPyuO2BzvzX9sQT9pm6DI_vsPs6TaMorKQ3gmoABUvzXIdnhr0s9lWx8qAznxU7TIoB2dLqrNBg0MHhLbalONj9jrUM1rYA-vHcHsxJtxSg_ZUdoLqQCPdn7tsxuZMwZeOB8pOkrSaVUdIWGBZp7bipyoHQlXgTFMds6RvOFLlFXwPyswK6aK9kFzRjulxblm68MsicGuxPEQEVefjCJhOOwBDIQyYBWJlheTpSUXzKbk8MzBJPzxCQseGg0iSuzVAZaccueIJ1L47MYLCNFUS5mwipZzIiTnpF8Wk-K2GRCg0R_PCnYnau4Wyr2upOhdlQPIrTSBoUfuNK8SwdbOSzTZp_QqOzSFAEV6R_eX5RxDGWqyyC7gLlZ_XDNRz6qSTCilweJpvIMWyqNLQfxECQOpXxnc7iTu1LafnbSFnuNoRo0wxIY5jHpT4Z_4AVyq67h5XntfA3z9XZsKUGyOeE5_3WpX5KU2oDd6781B9gFG40XBLe2s-47jQEf3HzgEXpuiuFcfvGH3RZTIY6GUwzTv-mDyOQGxiJtzpOM6_1P-nBsqMgxg2o7PlQlUFp_459uLgNBT-v-ruACX5BEjW7cfxFRCoIukAd8Oew-wpi567NXCi4ZWBUMnlLcccouTwiiU53Q9k1zlmtIxPHZzzdxjnJtM8n9DlsVsnccG7ctb3YZgYOO1YgrOOzM--fYkYv-rOcAC8P-M3y-fO_e3rX1OWpNmjk3nzM1edqmqGKZJ1fVpBxznYhHfnNB3hYmamewrJaBr2x6H0tst3f4AxeA0l6-f0BBTxYPyZuJsKSatPgYkMrAI5sEqNTprbGHj9fHEDwhCYFiPfX0Ekk6vQarGXq3Bsaw5EUbf_YOW9lsSu56j-i1I3Rghb4WAK_Ld0WhCIRQVvSONso_V5hprlmRWyt4-mf5sCua5OHrrp-O7rvAfOvgE01s8toUyPGThR7i0oJi4cC6dSTVA9muSZotWpNNkrNB7x3kUa6nJqbQrdZV9k96jud_if7NSjvLTdXy0wEGHBpkdMCvQycU1BhNxhJ0feh0xLdUVqh-kipqGcfnT81zlBrRztdtCbzMl39Xa7YC02lMQG7TKMm-1gPBX3Nlb2G80LgYxnqCndZn-L_Q-lI-D6C20m3uoOo1YKxTQVkDK_bBTm5C_S8IaQVo5QKvb-g1OMlbsoougN5l7eDtL_dcaBoR5TH6nSUnECjWyXUutZeVjKvTwskllk1UwPgb21zETXZpui_jf8SUvox2CrixQR2fuVK0n0Nss95XTkpEqhmP3ZkWo7goQAfJ9r1UhmEi3gvCAWZK5ZvxwL175Jyx-6LnlORXwn7P0mfvPuIljpJDrQbwqYnm63flT2Fg==\",\"content\":[]},{\"id\":\"msg_04d34ec17ff91381016b219a13bb8487d0b4db55666a39037e\",\"content\":[{\"annotations\":[],\"text\":\"The terms follow the pattern \\\\(1\\\\cdot2,\\\\;2\\\\cdot3,\\\\;3\\\\cdot4,\\\\ldots\\\\). So, starting with \\\\(n=1\\\\), the \\\\(n\\\\)th term is\\n\\n\\\\[\\na_n=n(n+1).\\n\\\\]\\n\\nEquivalently, the terms are products of two consecutive integers. (A finite sequence can fit other patterns, but this is the simplest natural one.)\",\"type\":\"output_text\",\"logprobs\":[]}],\"role\":\"assistant\",\"status\":\"completed\",\"type\":\"message\",\"phase\":\"final_answer\"},{\"role\":\"user\",\"content\":\"Using the pattern you discovered, what would be the 10th term? And can you find the sum of the first 10 terms?\"}],\"model\":\"gpt-6-luna\",\"reasoning\":{\"effort\":\"high\",\"summary\":\"detailed\"}}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "responses-36e70057246f.json",
+    "headers" : {
+      "x-request-id" : "req_5cc06f80d7414217b41b3841d5a9e889",
+      "x-ratelimit-limit-tokens" : "180000000",
+      "openai-organization" : "braintrust-data",
+      "Server" : "cloudflare",
+      "CF-Ray" : "a6a7fa9e2bce9791-SEA",
+      "X-Content-Type-Options" : "nosniff",
+      "x-ratelimit-reset-requests" : "2ms",
+      "x-ratelimit-remaining-tokens" : "180000000",
+      "x-ratelimit-remaining-requests" : "29999",
+      "Date" : "Tue, 15 Dec 2026 19:50:51 GMT",
+      "x-ratelimit-reset-tokens" : "0s",
+      "access-control-expose-headers" : [ "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason", "CF-Ray", "CF-Ray" ],
+      "set-cookie" : "__cf_bm=SZ.m.TUsJd3VdtSoxVLZgeEiY4_c21cKFXyPRR8RbDs-1797364244.1893346-1.0.1.1-JGKftysz4KLLCaouwt.uar_PBvFIyq8lhIaFNfGRO9NxFvu1CsWzyHdtMFhIQ.hervdIHp9xrNJDTr93NllXTJW2Q0GWa6SLrX1OAXAYABHjqmz8YQEPDlnuHtlk1thk; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Tue, 15 Dec 2026 20:20:51 GMT",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains; preload",
+      "CF-Cache-Status" : "DYNAMIC",
+      "x-ratelimit-limit-requests" : "30000",
+      "openai-version" : "2020-10-01",
+      "openai-processing-ms" : "6841",
+      "alt-svc" : "h3=\":443\"; ma=86400",
+      "openai-project" : "proj_vsCSXafhhByzWOThMrJcZiw9",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "7bf76eb9-3a7d-3ded-8b12-b8f814e2a0f5",
+  "persistent" : true,
+  "insertionIndex" : 7
+}
