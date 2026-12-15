@@ -1,0 +1,115 @@
+{
+  "access_programs": null,
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1797364251,
+  "created_at": 1797364244,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_04d34ec17ff91381016b219a14407c87d0968ef11b43136bce",
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrIZoaPa296CSeL3vs23ybv3EPe0IYUKdx9lqJhlXM9tlyCLGuRrSQp7UWK355_FWmwoYFNXIpIL6idOfKgl7glbO6qTY4VJZBepjBnol6NegGEcJ19Vxh-AHEj-wQsVVS3NvnfNpDiwvYv5eDhHf6L0u6xPcjwCzPj-s5B9BKn_sFtF4yx2eTaUkHAhZItbOimMTd3yFjRLdaBv4_YLXgky7u-yDTBI_mwuQAUBYjKDpdZCKK7TnoioQkKiwcUBvz4hONMaO3vvVqXy6IH2Tnbf44ruDyva1eO3r-GhILN-v3GDCW5TJfnoMQAj-auh8xkkY2SIrKq5mU0kmSDvxvipBO-QoV_D4SQemaa8PgnkhZmRdi3LUjbEGheXPMJeXugB5VRmZadODGbNK991o_SjBEEv1i2RsOtJV9OJcy58DqPxqEi4Cu1PBlO8kDx4MFxEH2rDyQuKZNW0s4bz9FtixPxPAEgGf9-UDi_23cAeARwtepwNMoXYUe1ZOhP2MKAtcSvME2ZKG16Hdes-WAranJPMvSWLJ5xCJORfPAb0E-B1ZPNyJvVWG-tRs8olp_bZ1x-dGikXDir2Zm3Kkw6v14YWO6V7m-t-VuB2QiHRB_cQ9aXpgWGrJWGNCbVR0ARaASkKSlspxA7WMYRVnhR2R9b9JN4rRXlI7LQ1GreMjk87l9BYK1tzMLmon4rO-EEy7pJgy4-V2_90j8yqTd27VqIYtAoqlkpnyy9tV1lD8uzz1ckYpROW9wy8Pxh1K5EcOHOAvRBpEtV3fHxht_a4hnvXSiFAc_I13pO8oqz4aAt_yaV33OAi6yF8qbUawvD9Bh2oRyvbLo1aO06YHrgcMmk4A6eERc8C2RaSHYo5PwHldtyFOuj-amEoAd55YnrsHEYw70GsCKj5JzhRW0AJSO_HKKnt7QtIDNH3biCfacnR23SbzKrsSNeZD-qJIFjAHappscQQNLoUT4Au356uX7_E5BSGZeTKFiwDgUAfio2OnK2UFQdZgBCUf1uaK6qALNbLl-c99y6PM-YudztNMOckym9VF0QX3_05Hzfmr07_g6iwi4LEv7O8ui6yFtZbN9kjx6bDht9iwIIDFeVLbGihPw1-X_vHxlIjvCchbAZju65IFjzi8TtBts7uSrEjgprwLqEtMt0gt6npSTktOpQMaA93r3IMm0nyWlXMZJ2MWHDPVQnpLVK_70rDGcoO8lqVQiSQnCTXQrBLnPFmMMvpvzYyoqb2zGH9SmnVPKf0saTYsjdSmIOsskxU-rn5zo6BCKzyWWX73X4vx8CnX3GHzAijhtugO1sfBwXS7AItYZi8Jgt5zyxhF5w4GsG_CiTZZnHyyyD8p4oCydlUNVKaKtScS0__fszodW6JVmRP5J42h1WKr_y_e7rW0kXNMHdOsKl2pll15XWT29gYYVwZvppq7-kcOsZ40JROnSg74R-0_j1n80014VoAWnqzBjn6vOzSt7f3N2-2w74eyblf8k0I-NX65b_zx_EThbUzonZiJ-HDFgDNehGbq-cnqVJs9UxJ1pWUAGfv5dnEhVocCDyVyWlwlGbE3Rg5Lwn8tJzdY0HUjAUqVzrwhMFfTu8oUdDeR1oRTpYj0yJ0B5E2-2IKWnqxwnOU2cpUxiulaetonTQvx1yYGjkuEOpUvRrGzrOR0sHo2QymUx3fl3AEYAYe1HKm47xrzi-kqsuVlqsTaKnje2-jgHZDCla7aZdwVnNAA80vSEodAoarfzopJ5vYEcR44PiGXjuvEohOYMHrGHg-qxCkfgC09BC7cLsGsmcTakTuyhE4sXePmU_lavFTqcdv9FCBIcm6kHqcaFfSKRdI5-01iFuGzDkc7KIaJUPDEk8V5W9PTvRJ0Jkl6TgA_61dRi5kH9EQ0uAA220b74icUNqlpJxJRyze3C9dnassXrUuJzy161iAToBQv6wsV01kOe5TtNVjt_HV_4_yBj3VcR2M2vYvO4KxjZx5n0QT0KCZO1UklyaI4NfSiEK51hV4BYsYTGDBJGfSEehkS5vI6uf7uLqEXvH_d3Zs-Pw36c0sg4RAOc61NWYW2WDs7BwpGKw8OHORqqmsrw1eCORComx-FQWsLfaEFPBOghG6epPoegYX_6qmKKnMqzuH6dYD27wm-Ch9GPYZJMV6EJ1dIrbsMMd2ECQC9lex-k4HnXUy51ln956JEHaO7wxLDby8lw94ZETk1tR3IvMJFmcmN65nriPYgWsxU3PqePtGWVNziz0R84w6qzxCyOqwoveEtQUlQZr8EbJ5P_CwMtCUY7v7iUED9qZJ9qvcrqpybycwyrG-mzpqsY6kOOW371IDnHzqWHY5Y01POz4N6bpWGAqbGS18L50eEjN5p4iwSgSfUHDmUq8kNg684WkrE4-5UEmd9AjrMd4WvqkfhCVzbDb6G9YXSi_QIix5x0DT1FdKaBriOyS61NkTxGcWjdqo9W7bkg5oij9mVy-hvwxcGkRdZYy9fyK-PSJpMoXOkSdPJAezYI_Cb487KAqqbeVh0Ohk34UhE3uj6UemS8qfpk4_dVVhzDRL-E3dvnof874XMKrLEJSa1aIZB6TnIgqgweajWl-wy810Y8wnk78iXEiU2MXkTos2jSDk-6RsqcNMUCAwe9Ot9GkbgrLreFZxMPvgXDKDSh5drWh-0kTP8qGlKrXoXhmYCBMoxWY7OqTwvS-6VcgNzkBBiXb4VDKFwkZU0zrlGoXBjUT9czrTQZ4aWd2mcQ8KOt0AXoBKrcTU3io-HMfPYYtPk8Uy2WSV8fJ2JW8JxWer6RGi4yGurv0PMKEbGTC-F0X1ZWEc-urOBxcnvNbHmc6Lh5JwigJbWSAnVsavaU2VymF7R_45nwrK2F3JXgM0wvijSjHQb1eQNWjSJ5fAhX3fP89vM2ol8HUNSqyLxKDF9GEf3hvAF863Z0by33n0vd7VDsNqO2rhK65MfOvJTSvDP0GIfAwWMc0QC4HIWxt2XXJqB3t9rNFOyYxPfnlRPBLYUgdioU5kEEQ2U9RlouYCdiMUfzLiOgp_4I5hCdIswIOarSUwrzOxtQY8TFuCGizUog9x7w_PK3ZHIbaVcWuQEMkqkaQ7u6ehtDwD0xdS5zQdBRHv60-FdaKS_RwwILDA77PDMGLS7f7NCqaFdp-yPVh0ZLxH6KEsPyx8j7wVOTz_blwQGZja7Ym0aKd9gyeDhLUeSRuI7ZykmH7TjB1fiBRSXpCpl_8ELe8OxMHXo=",
+      "id": "rs_04d34ec17ff91381016b219a18152487d0b3216ef8e9caecb7",
+      "summary": [
+        {
+          "text": "**Calculating sums and formulas**\n\nI need to figure out how to solve for a10, which equals 110. To find the sum n(n+1) from 1 to 10, it looks like I'm adding the sum of squares, 385, plus the sum of the first 10 positive integers, 55. So that's 385 + 55 = 440. I’m also considering the formula k(k+1) and the sum of n(n+1) = n(n+1)(n+2)/3, which gives me 440 at n = 10. I want to keep this clear and concise.",
+          "type": "summary_text"
+        }
+      ],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "The 10th term is\n\\[\na_{10}=10\\cdot11=\\boxed{110}.\n\\]\n\nThe sum of the first 10 terms is\n\\[\n\\sum_{n=1}^{10}n(n+1)\n=\\frac{10\\cdot11\\cdot12}{3}\n=\\boxed{440}.\n\\]",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_04d34ec17ff91381016b219a1aba5887d0989f9f9a8b140780",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "high",
+    "mode": "standard",
+    "summary": "detailed"
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 256,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 150,
+    "output_tokens_details": {
+      "reasoning_tokens": 71
+    },
+    "total_tokens": 406
+  },
+  "user": null,
+  "metadata": {}
+}

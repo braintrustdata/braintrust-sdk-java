@@ -1,5 +1,6 @@
 package dev.braintrust.instrumentation.anthropic.v3_0_0;
 
+import static dev.braintrust.TestModels.ANTHROPIC_LITE_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.anthropic.client.AnthropicClient;
@@ -41,7 +42,6 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 public class BraintrustAnthropicTest {
-    private static final String TEST_MODEL = "claude-haiku-4-5";
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
     @BeforeAll
@@ -119,7 +119,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -156,8 +156,8 @@ public class BraintrustAnthropicTest {
         JsonNode metadata = JSON_MAPPER.readTree(metadataJson);
         assertEquals("anthropic", metadata.get("provider").asText());
         assertTrue(
-                metadata.get("model").asText().startsWith("claude-haiku-4"),
-                "model should start with claude-haiku-4");
+                metadata.get("model").asText().startsWith(ANTHROPIC_LITE_MODEL),
+                "model should start with " + ANTHROPIC_LITE_MODEL);
 
         // Verify input
         String inputJson =
@@ -202,7 +202,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -284,7 +284,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -326,7 +326,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -388,7 +388,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -446,7 +446,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 com.anthropic.models.beta.messages.MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -480,8 +480,8 @@ public class BraintrustAnthropicTest {
         JsonNode metadata = JSON_MAPPER.readTree(metadataJson);
         assertEquals("anthropic", metadata.get("provider").asText());
         assertTrue(
-                metadata.get("model").asText().startsWith("claude-haiku-4"),
-                "model should start with claude-haiku-4");
+                metadata.get("model").asText().startsWith(ANTHROPIC_LITE_MODEL),
+                "model should start with " + ANTHROPIC_LITE_MODEL);
 
         // Verify input
         String inputJson =
@@ -526,7 +526,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 com.anthropic.models.beta.messages.MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -649,7 +649,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -670,7 +670,7 @@ public class BraintrustAnthropicTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(Model.of(TEST_MODEL))
+                        .model(Model.of(ANTHROPIC_LITE_MODEL))
                         .system("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(50)
@@ -1229,7 +1229,7 @@ public class BraintrustAnthropicTest {
         try (AutoCloseable ignoredClient = client::close) {
             var params =
                     MessageCreateParams.builder()
-                            .model(TEST_MODEL)
+                            .model(ANTHROPIC_LITE_MODEL)
                             .maxTokens(32)
                             .addUserMessage("Return the capital of France.")
                             .outputConfig(Capital.class)
@@ -1305,7 +1305,7 @@ public class BraintrustAnthropicTest {
         try (AutoCloseable ignoredClient = client::close) {
             var params =
                     MessageCreateParams.builder()
-                            .model(TEST_MODEL)
+                            .model(ANTHROPIC_LITE_MODEL)
                             .maxTokens(32)
                             .addUserMessage("Return the capital of France.")
                             .build();
@@ -1371,7 +1371,7 @@ public class BraintrustAnthropicTest {
         try (AutoCloseable ignoredClient = client::close) {
             var params =
                     MessageCreateParams.builder()
-                            .model(TEST_MODEL)
+                            .model(ANTHROPIC_LITE_MODEL)
                             .maxTokens(32)
                             .addUserMessage("Hello")
                             .build();
@@ -1432,7 +1432,7 @@ public class BraintrustAnthropicTest {
                         (cacheService ? messages : rewrapped.messages())
                                 .create(
                                         MessageCreateParams.builder()
-                                                .model(TEST_MODEL)
+                                                .model(ANTHROPIC_LITE_MODEL)
                                                 .maxTokens(32)
                                                 .addUserMessage("Return the capital of France.")
                                                 .build())

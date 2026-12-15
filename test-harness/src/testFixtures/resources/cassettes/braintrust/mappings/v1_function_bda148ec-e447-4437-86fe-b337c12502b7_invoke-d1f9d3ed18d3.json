@@ -1,0 +1,48 @@
+{
+  "id" : "a43bdcd7-72b2-328d-aa75-2a5902cb6b2a",
+  "name" : "v1_function_bda148ec-e447-4437-86fe-b337c12502b7_invoke",
+  "request" : {
+    "url" : "/v1/function/bda148ec-e447-4437-86fe-b337c12502b7/invoke",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"input\":{\"input\":\"test input\",\"output\":\"hello world\",\"expected\":\"hello world\",\"metadata\":{}},\"expected\":null,\"messages\":[],\"parent\":{\"object_type\":\"project_logs\",\"object_id\":\"f1e858a4-58e3-408f-983f-016760d7fa25\",\"row_ids\":{\"id\":\"otel\",\"span_id\":\"acf8159e3338f497\",\"root_span_id\":\"1ba5400a37da5b3e062bc43a27724021\"}},\"mcp_auth\":{}}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_function_bda148ec-e447-4437-86fe-b337c12502b7_invoke-d1f9d3ed18d3.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "vary" : "Origin, Access-Control-Request-Method, Access-Control-Request-Headers",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "x-bt-function-creds-cached" : "HIT",
+      "x-bt-cached" : "MISS",
+      "Date" : "Tue, 15 Dec 2026 19:49:22 GMT",
+      "Via" : "1.1 28edb03169fa053a4a523d90d15ff6ae.cloudfront.net (CloudFront)",
+      "x-bt-passthrough" : "false",
+      "x-bt-span-export" : "AwIDAfHoWKRY40CPmD8BZ2DX+iUC4KAm0SGhQE22gbVp3bm57AOIwmhl40xCvaJwL8VkPNykeyJyb290X3NwYW5faWQiOiIxYmE1NDAwYTM3ZGE1YjNlMDYyYmM0M2EyNzcyNDAyMSJ9",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-span-id,x-bt-span-export,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "x-bt-secrets-scope" : "org_and_project",
+      "x-bt-stale-secrets" : "false",
+      "Access-Control-Allow-Credentials" : "true",
+      "X-Amz-Cf-Id" : "yDAAL8_RjWEhBtnB2qaw-pfUsb0-Rn4r1iJfYk0jraYNEYBOWMA1Hg==",
+      "x-bt-request-id" : "230e0aa2-f280-4152-8d19-45a80603a3fa",
+      "x-bt-used-endpoint" : "OPENAI_API_KEY",
+      "x-bt-span-id" : "e0a026d1-21a1-404d-b681-b569ddb9b9ec",
+      "x-bt-function-meta-cached" : "MISS",
+      "cache-control" : "no-cache",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "a43bdcd7-72b2-328d-aa75-2a5902cb6b2a",
+  "persistent" : true,
+  "insertionIndex" : 45
+}

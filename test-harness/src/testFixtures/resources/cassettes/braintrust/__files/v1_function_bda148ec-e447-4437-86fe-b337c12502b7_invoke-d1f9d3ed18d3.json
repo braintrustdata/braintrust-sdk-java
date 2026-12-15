@@ -1,0 +1,1 @@
+{"name":"close-enough-judge","score":1,"metadata":{"rationale":"To determine if the expected output matches the actual output, we should compare both strings directly. The expected string is 'hello world' and the output string is also 'hello world'. Since both strings are identical, they are indeed a close enough match.","choice":"YES"}}

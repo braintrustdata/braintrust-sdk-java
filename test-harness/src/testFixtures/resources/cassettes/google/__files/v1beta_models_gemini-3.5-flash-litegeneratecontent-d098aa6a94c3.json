@@ -5,7 +5,7 @@
         "parts": [
           {
             "text": "The capital of France is Paris.",
-            "thoughtSignature": "EmAKXgFpFH0TaTEl7CfDVbDXT0ykEneUMkPb7iDAhIwuOHKOewt7I6E44jgbKbMMyegzTJ6NmdQUyAR1O/BOOWkfJ8Ud7Vkx1MsetzQfiGJ4tsRcdPQ98WbT2MpkNceIfN4="
+            "thoughtSignature": "EqQBCqEBAVjVB3tZ7ZabhQY/qs7+NhX4yPY736QtyM2FnjX81OoQ+ftuduZ8JHWlAHMQYlk89+dDWfajv/Nvn43oTjq/oMoGgDSvzaMY8VEUEl+TSTB5uVOsOt7/6FXnXpdeXXSUeMYW3mE+2VuNNMZAvGvpYgNCa18icmKiMj2AMmEyhZk+3j4L+u4LIEFiVbDG+3IWoxciqXZF9OtcoJ0sABLI59k="
           }
         ],
         "role": "model"
@@ -27,5 +27,5 @@
     "serviceTier": "standard"
   },
   "modelVersion": "gemini-3.5-flash-lite",
-  "responseId": "a7ruasjPKY2tmtkPta298AY"
+  "responseId": "CJoha6PQNc7Qm9cPhqCSiAI"
 }

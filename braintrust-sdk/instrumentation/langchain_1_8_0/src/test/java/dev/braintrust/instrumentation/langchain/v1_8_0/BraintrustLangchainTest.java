@@ -1,5 +1,7 @@
 package dev.braintrust.instrumentation.langchain.v1_8_0;
 
+import static dev.braintrust.TestModels.OPENAI_LITE_MODEL;
+import static dev.braintrust.TestModels.OPENAI_TOOL_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -57,7 +59,7 @@ public class BraintrustLangchainTest {
                 OpenAiChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -87,7 +89,9 @@ public class BraintrustLangchainTest {
 
         assertOpenAiIdsCaptured(span);
         assertEquals(
-                "gpt-4o-mini", metadata.get("model").asText(), "Model should be 'gpt-4o-mini'");
+                OPENAI_LITE_MODEL,
+                metadata.get("model").asText(),
+                "Model should match the request");
 
         String metricsJson = attributes.get(AttributeKey.stringKey("braintrust.metrics"));
         assertNotNull(metricsJson, "Metrics should be present");
@@ -132,7 +136,7 @@ public class BraintrustLangchainTest {
                 OpenAiStreamingChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -217,7 +221,9 @@ public class BraintrustLangchainTest {
 
         assertOpenAiIdsCaptured(llmSpan);
         assertEquals(
-                "gpt-4o-mini", metadata.get("model").asText(), "Model should be 'gpt-4o-mini'");
+                OPENAI_LITE_MODEL,
+                metadata.get("model").asText(),
+                "Model should match the request");
 
         String metricsJson = attributes.get(AttributeKey.stringKey("braintrust.metrics"));
         assertNotNull(metricsJson, "Metrics should be present");
@@ -266,7 +272,7 @@ public class BraintrustLangchainTest {
                 OpenAiStreamingChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o")
+                        .modelName(OPENAI_TOOL_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -388,7 +394,7 @@ public class BraintrustLangchainTest {
                                 OpenAiChatModel.builder()
                                         .apiKey(testHarness.openAiApiKey())
                                         .baseUrl(testHarness.openAiBaseUrl())
-                                        .modelName("gpt-4o-mini")
+                                        .modelName(OPENAI_LITE_MODEL)
                                         .temperature(0.0)
                                         .build())
                         .tools(new WeatherTools())
@@ -463,7 +469,7 @@ public class BraintrustLangchainTest {
                                 OpenAiChatModel.builder()
                                         .apiKey(testHarness.openAiApiKey())
                                         .baseUrl(testHarness.openAiBaseUrl())
-                                        .modelName("gpt-4o-mini")
+                                        .modelName(OPENAI_LITE_MODEL)
                                         .build())
                         .tools(new WeatherTools())
                         .executeToolsConcurrently();

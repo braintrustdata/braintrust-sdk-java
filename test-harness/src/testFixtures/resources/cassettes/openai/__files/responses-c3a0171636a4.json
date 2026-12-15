@@ -1,20 +1,21 @@
 {
-  "id": "resp_0ef7f7f64fd0aef7016aeeba6715e087d09d112af3840cae5c",
+  "id": "resp_03d474a8c8f1f531016b219a02de7087d0b771320018c69346",
   "object": "response",
-  "created_at": 1794030184,
+  "created_at": 1797364226,
   "status": "completed",
   "access_programs": null,
   "background": false,
   "billing": {
     "payer": "developer"
   },
-  "completed_at": 1794030189,
+  "completed_at": 1797364230,
   "error": null,
   "frequency_penalty": 0.0,
   "image": {
     "context_compression": "disabled"
   },
   "incomplete_details": null,
+  "input_transformations": [],
   "instructions": null,
   "max_output_tokens": null,
   "max_tool_calls": null,
@@ -22,19 +23,19 @@
   "moderation": null,
   "output": [
     {
-      "id": "ws_0ef7f7f64fd0aef7016aeeba68ece487d0b05fa9937a884cff",
+      "id": "ws_03d474a8c8f1f531016b219a03f4c087d0b4fc636c14094a6b",
       "type": "web_search_call",
       "status": "completed",
       "action": {
         "type": "search",
         "queries": [
-          "recent AI news headline June 2026 artificial intelligence news"
+          "latest AI news headline June 2025 artificial intelligence news"
         ],
-        "query": "recent AI news headline June 2026 artificial intelligence news"
+        "query": "latest AI news headline June 2025 artificial intelligence news"
       }
     },
     {
-      "id": "msg_0ef7f7f64fd0aef7016aeeba6d094887d087aff9a7b74872cf",
+      "id": "msg_03d474a8c8f1f531016b219a064f7887d08786fb1e04f68c08",
       "type": "message",
       "status": "completed",
       "content": [
@@ -43,14 +44,14 @@
           "annotations": [
             {
               "type": "url_citation",
-              "end_index": 220,
-              "start_index": 127,
-              "title": "Anthropic is rapidly accelerating AI development amid slowdown calls, outside research group says",
-              "url": "https://apnews.com/article/9cf8c590ffc1abdb489179bdccc69c23?utm_source=openai"
+              "end_index": 183,
+              "start_index": 90,
+              "title": "OpenAI's leaders are pushing for a new federal agency to regulate AI tech",
+              "url": "https://apnews.com/article/14e2ef3f802a02e266c9feddda746e7a?utm_source=openai"
             }
           ],
           "logprobs": [],
-          "text": "AP News (November 5): **\u201cAnthropic is rapidly accelerating AI development amid slowdown calls, outside research group says.\u201d** ([apnews.com](https://apnews.com/article/9cf8c590ffc1abdb489179bdccc69c23?utm_source=openai))"
+          "text": "AP headline: \u201cOpenAI\u2019s leaders are pushing for a new federal agency to regulate AI tech.\u201d ([apnews.com](https://apnews.com/article/14e2ef3f802a02e266c9feddda746e7a?utm_source=openai))"
         }
       ],
       "phase": "final_answer",
@@ -119,16 +120,20 @@
   "top_p": 0.98,
   "truncation": "disabled",
   "usage": {
-    "input_tokens": 8666,
+    "input_tokens": 8704,
     "input_tokens_details": {
       "cache_write_tokens": 4328,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 4328
+      },
       "cached_tokens": 0
     },
-    "output_tokens": 79,
+    "output_tokens": 73,
     "output_tokens_details": {
       "reasoning_tokens": 34
     },
-    "total_tokens": 8745
+    "total_tokens": 8777
   },
   "user": null,
   "metadata": {}

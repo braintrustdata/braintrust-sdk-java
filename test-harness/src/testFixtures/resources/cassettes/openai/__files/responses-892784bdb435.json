@@ -1,39 +1,39 @@
 {
-  "id": "resp_02b7bfb117a08c12016aeebb2b948c87d0b6e78ef6f8885e32",
-  "object": "response",
-  "created_at": 1794030379,
-  "status": "completed",
   "access_programs": null,
   "background": false,
   "billing": {
     "payer": "developer"
   },
-  "completed_at": 1794030380,
+  "completed_at": 1797364527,
+  "created_at": 1797364527,
   "error": null,
   "frequency_penalty": 0.0,
+  "id": "resp_021edae2c85d2bfb016b219b2edfcc87d0ac68093d9d7f3393",
   "image": {
     "context_compression": "disabled"
   },
   "incomplete_details": null,
+  "input_transformations": [],
   "instructions": null,
   "max_output_tokens": null,
   "max_tool_calls": null,
   "model": "gpt-4o-mini-2024-07-18",
   "moderation": null,
+  "object": "response",
   "output": [
     {
-      "id": "msg_02b7bfb117a08c12016aeebb2c214087d082fcc40eddce741e",
-      "type": "message",
-      "status": "completed",
       "content": [
         {
-          "type": "output_text",
           "annotations": [],
           "logprobs": [],
-          "text": "The capital of France is Paris."
+          "text": "The capital of France is Paris.",
+          "type": "output_text"
         }
       ],
-      "role": "assistant"
+      "id": "msg_021edae2c85d2bfb016b219b2f33ec87d08b9d1be94e496ecb",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
     }
   ],
   "parallel_tool_calls": true,
@@ -48,6 +48,7 @@
   },
   "safety_identifier": null,
   "service_tier": "default",
+  "status": "completed",
   "store": false,
   "temperature": 1.0,
   "text": {
@@ -83,6 +84,10 @@
     "input_tokens": 14,
     "input_tokens_details": {
       "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
       "cached_tokens": 0
     },
     "output_tokens": 8,

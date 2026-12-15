@@ -1,5 +1,6 @@
 package dev.braintrust.instrumentation.openai.v2_15_0;
 
+import static dev.braintrust.TestModels.OPENAI_SEARCH_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -8,7 +9,6 @@ import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.core.http.StreamResponse;
 import com.openai.helpers.ResponseAccumulator;
-import com.openai.models.ChatModel;
 import com.openai.models.responses.EasyInputMessage;
 import com.openai.models.responses.Response;
 import com.openai.models.responses.ResponseCreateParams;
@@ -54,7 +54,7 @@ public class BraintrustOpenAIServerSideSpansTest {
 
     private static ResponseCreateParams webSearchRequest() {
         return ResponseCreateParams.builder()
-                .model(ChatModel.GPT_4O)
+                .model(OPENAI_SEARCH_MODEL)
                 .inputOfResponse(
                         List.of(
                                 ResponseInputItem.ofEasyInputMessage(

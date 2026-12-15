@@ -199,13 +199,25 @@ output: {{output}}
                         .formatted(projectId, traceId);
 
         BraintrustOpenApiClient.BtqlQueryResponse response = null;
+        boolean foundChildSpan = false;
         int maxAttempts = 30;
         int attemptDelayMs = 2000;
 
         for (int attempt = 1; attempt <= maxAttempts; attempt++) {
             response = testHarness.braintrust().openApiClient().btqlQuery(rootSpanQuery);
-            if (response != null && response.data() != null && !response.data().isEmpty()) {
-                break;
+            // The parent can become queryable before the remote scorer's child spans.
+            if (response != null && response.data() != null) {
+                foundChildSpan =
+                        response.data().stream()
+                                .anyMatch(
+                                        row -> {
+                                            Object spanParents = row.get("span_parents");
+                                            return spanParents instanceof List<?> list
+                                                    && list.contains(spanId);
+                                        });
+                if (foundChildSpan) {
+                    break;
+                }
             }
             if (attempt < maxAttempts) {
                 Thread.sleep(attemptDelayMs);
@@ -214,18 +226,6 @@ output: {{output}}
 
         assertNotNull(response, "BTQL query response should not be null");
         assertNotNull(response.data(), "BTQL query data should not be null");
-
-        // Now check if any span has our spanId in its span_parents
-        boolean foundChildSpan =
-                response.data().stream()
-                        .anyMatch(
-                                row -> {
-                                    Object spanParents = row.get("span_parents");
-                                    if (spanParents instanceof List<?> list) {
-                                        return list.contains(spanId);
-                                    }
-                                    return false;
-                                });
 
         assertTrue(
                 foundChildSpan,

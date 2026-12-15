@@ -1,5 +1,6 @@
 package dev.braintrust.instrumentation.openai.v2_15_0;
 
+import static dev.braintrust.TestModels.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -19,24 +20,19 @@ import com.openai.core.http.HttpResponse;
 import com.openai.core.http.StreamResponse;
 import com.openai.helpers.ChatCompletionAccumulator;
 import com.openai.helpers.ResponseAccumulator;
-import com.openai.models.ChatModel;
 import com.openai.models.FunctionDefinition;
 import com.openai.models.FunctionParameters;
 import com.openai.models.Reasoning;
 import com.openai.models.ReasoningEffort;
-import com.openai.models.audio.AudioModel;
 import com.openai.models.audio.AudioResponseFormat;
 import com.openai.models.audio.speech.SpeechCreateParams;
-import com.openai.models.audio.speech.SpeechModel;
 import com.openai.models.audio.transcriptions.TranscriptionCreateParams;
 import com.openai.models.batches.BatchListParams;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import com.openai.models.chat.completions.ChatCompletionStreamOptions;
 import com.openai.models.chat.completions.ChatCompletionTool;
 import com.openai.models.images.ImageGenerateParams;
-import com.openai.models.images.ImageModel;
 import com.openai.models.moderations.ModerationCreateParams;
-import com.openai.models.moderations.ModerationModel;
 import com.openai.models.responses.*;
 import dev.braintrust.TestHarness;
 import dev.braintrust.instrumentation.Instrumenter;
@@ -127,7 +123,7 @@ public class BraintrustOpenAITest {
                     client.images()
                             .generate(
                                     ImageGenerateParams.builder()
-                                            .model(ImageModel.of("gpt-image-2.5-flare"))
+                                            .model(OPENAI_IMAGE_MODEL)
                                             .prompt(
                                                     "A small blue circle on a plain white"
                                                             + " background.")
@@ -148,7 +144,7 @@ public class BraintrustOpenAITest {
         } finally {
             parent.end();
         }
-        assertSingleMediaSpan(parent, "images/generations", "gpt-image-2.5-flare");
+        assertSingleMediaSpan(parent, "images/generations", OPENAI_IMAGE_MODEL);
     }
 
     @Test
@@ -170,7 +166,7 @@ public class BraintrustOpenAITest {
                     client.moderations()
                             .create(
                                     ModerationCreateParams.builder()
-                                            .model(ModerationModel.OMNI_MODERATION_LATEST)
+                                            .model(OPENAI_MODERATION_MODEL)
                                             .input("The garden has bright flowers.")
                                             .build())
                             .get(5, TimeUnit.MINUTES)
@@ -185,7 +181,7 @@ public class BraintrustOpenAITest {
         } finally {
             parent.end();
         }
-        assertSingleMediaSpan(parent, "moderations", "omni-moderation-latest");
+        assertSingleMediaSpan(parent, "moderations", OPENAI_MODERATION_MODEL);
     }
 
     @Test
@@ -210,7 +206,7 @@ public class BraintrustOpenAITest {
                             .speech()
                             .create(
                                     SpeechCreateParams.builder()
-                                            .model(SpeechModel.GPT_4O_MINI_TTS)
+                                            .model(OPENAI_SPEECH_MODEL)
                                             .voice(SpeechCreateParams.Voice.ALLOY)
                                             .input("The garden has bright flowers.")
                                             .responseFormat(SpeechCreateParams.ResponseFormat.WAV)
@@ -227,7 +223,7 @@ public class BraintrustOpenAITest {
                             .transcriptions()
                             .create(
                                     TranscriptionCreateParams.builder()
-                                            .model(AudioModel.GPT_4O_MINI_TRANSCRIBE)
+                                            .model(OPENAI_TRANSCRIPTION_MODEL)
                                             .file(
                                                     MultipartField.<InputStream>builder()
                                                             .value(new ByteArrayInputStream(audio))
@@ -253,7 +249,7 @@ public class BraintrustOpenAITest {
             String path = mediaMetadata(span).path("request_path").asText();
             assertTrue(path.equals("audio/speech") || path.equals("audio/transcriptions"));
             assertMediaSpan(
-                    span, parent, path, path.equals("audio/speech") ? "gpt-4o-mini-tts" : null);
+                    span, parent, path, path.equals("audio/speech") ? OPENAI_SPEECH_MODEL : null);
             if (path.equals("audio/transcriptions")) {
                 assertEquals(
                         transcript,
@@ -286,7 +282,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)
@@ -310,7 +306,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)
@@ -341,7 +337,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)
@@ -378,7 +374,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)
@@ -421,7 +417,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)
@@ -491,7 +487,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ResponseCreateParams.builder()
-                        .model("gpt-6-luna")
+                        .model(OPENAI_REASONING_MODEL)
                         .reasoning(
                                 Reasoning.builder()
                                         .effort(ReasoningEffort.LOW)
@@ -521,7 +517,7 @@ public class BraintrustOpenAITest {
                 client.responses()
                         .createStreaming(
                                 ResponseCreateParams.builder()
-                                        .model(ChatModel.GPT_4O_MINI)
+                                        .model(OPENAI_LITE_MODEL)
                                         .instructions("You are a helpful assistant")
                                         .inputOfResponse(
                                                 List.of(
@@ -572,7 +568,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ResponseCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .instructions("You are a helpful assistant")
                         .inputOfResponse(List.of(ResponseInputItem.ofEasyInputMessage(inputMsg)))
                         .build();
@@ -597,7 +593,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ResponseCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .instructions("You are a helpful assistant")
                         .inputOfResponse(
                                 List.of(
@@ -690,7 +686,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O)
+                        .model(OPENAI_TOOL_MODEL)
                         .addUserMessage("What is the weather in Paris, France?")
                         .temperature(0.0)
                         .addTool(weatherTool)
@@ -746,7 +742,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ResponseCreateParams.builder()
-                        .model(ChatModel.GPT_4O)
+                        .model(OPENAI_TOOL_MODEL)
                         .inputOfResponse(
                                 List.of(
                                         ResponseInputItem.ofEasyInputMessage(
@@ -962,7 +958,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)
@@ -1004,7 +1000,7 @@ public class BraintrustOpenAITest {
 
         var request =
                 ChatCompletionCreateParams.builder()
-                        .model(ChatModel.GPT_4O_MINI)
+                        .model(OPENAI_LITE_MODEL)
                         .addSystemMessage("You are a helpful assistant")
                         .addUserMessage("What is the capital of France?")
                         .temperature(0.0)

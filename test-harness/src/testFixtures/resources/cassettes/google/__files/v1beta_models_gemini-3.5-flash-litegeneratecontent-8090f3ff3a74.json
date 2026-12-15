@@ -1,0 +1,31 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "parts": [
+          {
+            "text": "The capital of France is Paris.",
+            "thoughtSignature": "EqMBCqABAVjVB3v5TKRpNFiA0W1+ct6FlIHuTVOym/uPMSrDLIrRF5LFDODPB4x7sPB6VfdLqkSyFrjGzGHb9B4x6LOBNAy3uXeD8gSpFY8larBgRx+Ydyo8vLDEm9XmgiVk9XEcOfKINTBv/85VlL0R3erZtftxXSSFFa0juwfBg25h96/FNznIWoosHyFVdLqNCgsO5hwb5C6XLe/o1jG5LEDU3A=="
+          }
+        ],
+        "role": "model"
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": {
+    "promptTokenCount": 8,
+    "candidatesTokenCount": 7,
+    "totalTokenCount": 15,
+    "promptTokensDetails": [
+      {
+        "modality": "TEXT",
+        "tokenCount": 8
+      }
+    ],
+    "serviceTier": "standard"
+  },
+  "modelVersion": "gemini-3.5-flash-lite",
+  "responseId": "K5sha96ECf722OMPvpetuA8"
+}

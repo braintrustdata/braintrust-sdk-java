@@ -1,0 +1,48 @@
+{
+  "id" : "7f2c3d04-b95f-3404-9dc6-b863f18fce53",
+  "name" : "v1_dataset_b9356d7d-1a96-4f96-9d41-276e9ebd6afe_fetch",
+  "request" : {
+    "url" : "/v1/dataset/b9356d7d-1a96-4f96-9d41-276e9ebd6afe/fetch",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"limit\":512,\"cursor\":null,\"version\":\"1000197155625133059\"}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_dataset_b9356d7d-1a96-4f96-9d41-276e9ebd6afe_fetch-84398bc9cf98.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "x-bt-count" : "1",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "x-bt-brainstore-duration-ms" : "149",
+      "x-bt-api-duration-ms" : "158",
+      "Date" : "Tue, 15 Dec 2026 19:49:06 GMT",
+      "Via" : "1.1 3417fc639ca50b55b2a1d93807a20c2c.cloudfront.net (CloudFront)",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "Cache-Control" : "no-store, no-cache, must-revalidate, proxy-revalidate",
+      "Access-Control-Allow-Credentials" : "true",
+      "x-bt-internal-trace-id" : "f86069be36ff8b028071289db353240b",
+      "X-Amz-Cf-Id" : "MFs3lUsy3VqJbMqebxxpTl7skXVEypjn2xNIpbI3Kmh7_SI7W-i9KQ==",
+      "x-bt-cursor" : "agOGZGQDAAA",
+      "Vary" : "Origin",
+      "Expires" : "0",
+      "Surrogate-Control" : "no-store",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "7f2c3d04-b95f-3404-9dc6-b863f18fce53",
+  "persistent" : true,
+  "scenarioName" : "scenario-16-v1-dataset-b9356d7d-1a96-4f96-9d41-276e9ebd6afe-fetch",
+  "requiredScenarioState" : "Started",
+  "newScenarioState" : "scenario-16-v1-dataset-b9356d7d-1a96-4f96-9d41-276e9ebd6afe-fetch-2",
+  "insertionIndex" : 98
+}

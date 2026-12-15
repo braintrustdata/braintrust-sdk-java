@@ -1,0 +1,43 @@
+{
+  "id" : "421d3881-eeba-3623-a5eb-2b1256aedecc",
+  "name" : "btql",
+  "request" : {
+    "url" : "/btql",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"query\":\"SELECT * FROM project_logs('f1e858a4-58e3-408f-983f-016760d7fa25') WHERE root_span_id = 'bc1ff2197bf907cd675760a929811f9a' ORDER BY created ASC LIMIT 1000\"}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "btql-5e501e3bb581.json",
+    "headers" : {
+      "X-Cache" : "Miss from cloudfront",
+      "x-bt-count" : "2",
+      "X-Amz-Cf-Pop" : "SEA900-P9",
+      "x-bt-brainstore-duration-ms" : "202",
+      "x-bt-api-duration-ms" : "209",
+      "Date" : "Tue, 15 Dec 2026 19:51:03 GMT",
+      "Via" : "1.1 3417fc639ca50b55b2a1d93807a20c2c.cloudfront.net (CloudFront)",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains",
+      "Access-Control-Expose-Headers" : "x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url",
+      "Cache-Control" : "private, no-cache",
+      "Access-Control-Allow-Credentials" : "true",
+      "x-bt-internal-trace-id" : "2e49f8c4d71ceef104cfd5fb69127975",
+      "X-Amz-Cf-Id" : "WYELcB3BsZXP2hUPO0z4-ERZXwMSJsUnVwI034vE7QSe4dAj7_1ovw==",
+      "x-bt-cursor" : "mPGFQP3rXIA",
+      "Vary" : "Origin",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "421d3881-eeba-3623-a5eb-2b1256aedecc",
+  "persistent" : true,
+  "insertionIndex" : 261
+}

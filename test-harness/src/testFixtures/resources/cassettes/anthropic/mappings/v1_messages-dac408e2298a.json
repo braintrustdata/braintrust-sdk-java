@@ -1,0 +1,54 @@
+{
+  "id" : "ded78a10-c6d9-345c-82fa-08f1aaccf5bb",
+  "name" : "v1_messages",
+  "request" : {
+    "url" : "/v1/messages",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\"max_tokens\":1024,\"messages\":[{\"content\":\"Search the web for one recent AI news headline and answer in one sentence.\",\"role\":\"user\"}],\"model\":\"claude-sonnet-4-6\",\"tools\":[{\"name\":\"web_search\",\"type\":\"web_search_20250305\",\"max_uses\":3}]}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "v1_messages-dac408e2298a.json",
+    "headers" : {
+      "anthropic-organization-id" : "27796668-7351-40ac-acc4-024aee8995a5",
+      "Server" : "cloudflare",
+      "vary" : "Accept-Encoding",
+      "anthropic-ratelimit-output-tokens-limit" : "2000000",
+      "anthropic-ratelimit-output-tokens-reset" : "2026-12-15T19:54:31Z",
+      "anthropic-ratelimit-input-tokens-reset" : "2026-12-15T19:54:30Z",
+      "anthropic-ratelimit-tokens-remaining" : "11991000",
+      "anthropic-ratelimit-requests-limit" : "20000",
+      "anthropic-workspace-id" : "wrkspc_01J8hau4yJ2SKvtbeP9drm9A",
+      "Content-Security-Policy" : "default-src 'none'; frame-ancestors 'none'",
+      "server-timing" : "x-originResponse;dur=3912",
+      "anthropic-ratelimit-input-tokens-remaining" : "9991000",
+      "anthropic-ratelimit-requests-remaining" : "19999",
+      "Content-Type" : "application/json",
+      "CF-RAY" : "a6a80013cfb8491d-SEA",
+      "anthropic-ratelimit-tokens-limit" : "12000000",
+      "cf-cache-status" : "DYNAMIC",
+      "request-id" : "req_011Ci46dkG8m4ASThfYsihSK",
+      "anthropic-ratelimit-tokens-reset" : "2026-12-15T19:54:30Z",
+      "strict-transport-security" : "max-age=31536000; includeSubDomains; preload",
+      "Date" : "Tue, 15 Dec 2026 19:54:31 GMT",
+      "X-Robots-Tag" : "none",
+      "anthropic-ratelimit-requests-reset" : "2026-12-15T19:54:27Z",
+      "anthropic-ratelimit-input-tokens-limit" : "10000000",
+      "traceresponse" : "00-b0a841beecc0ffbcced4ccf9add07234-f1a5a4eb994a974b-01",
+      "anthropic-ratelimit-output-tokens-remaining" : "2000000",
+      "accept-encoding" : "gzip, identity"
+    }
+  },
+  "uuid" : "ded78a10-c6d9-345c-82fa-08f1aaccf5bb",
+  "persistent" : true,
+  "insertionIndex" : 45
+}

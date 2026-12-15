@@ -1,5 +1,7 @@
 package dev.braintrust.instrumentation.springai.v2_0_0;
 
+import static dev.braintrust.TestModels.ANTHROPIC_LITE_MODEL;
+import static dev.braintrust.TestModels.OPENAI_LITE_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -28,7 +30,6 @@ import org.springframework.ai.openai.OpenAiChatOptions;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class BraintrustSpringAITest {
-    private static final String TEST_MODEL = "claude-haiku-4-5";
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
     @BeforeAll
@@ -64,11 +65,12 @@ public class BraintrustSpringAITest {
 
     static Stream<Provider> providers() {
         return Stream.of(
-                new Provider("openai", "openai", "gpt-4o-mini", TestHarness::openAiBaseUrl, true),
+                new Provider(
+                        "openai", "openai", OPENAI_LITE_MODEL, TestHarness::openAiBaseUrl, true),
                 new Provider(
                         "anthropic",
                         "anthropic",
-                        TEST_MODEL,
+                        ANTHROPIC_LITE_MODEL,
                         TestHarness::anthropicBaseUrl,
                         false));
     }
@@ -86,7 +88,7 @@ public class BraintrustSpringAITest {
                                     OpenAiChatOptions.builder()
                                             .apiKey(testHarness.openAiApiKey())
                                             .baseUrl(testHarness.openAiBaseUrl())
-                                            .model("gpt-4o-mini")
+                                            .model(OPENAI_LITE_MODEL)
                                             .temperature(0.0)
                                             .maxTokens(50)
                                             .build())
@@ -97,7 +99,7 @@ public class BraintrustSpringAITest {
                                     AnthropicChatOptions.builder()
                                             .apiKey(testHarness.anthropicApiKey())
                                             .baseUrl(testHarness.anthropicBaseUrl())
-                                            .model(TEST_MODEL)
+                                            .model(ANTHROPIC_LITE_MODEL)
                                             .temperature(0.0)
                                             .maxTokens(50)
                                             .build())
@@ -298,7 +300,7 @@ public class BraintrustSpringAITest {
                     OpenAiChatOptions.builder()
                             .apiKey(testHarness.openAiApiKey())
                             .baseUrl(testHarness.openAiBaseUrl())
-                            .model("gpt-4o-mini")
+                            .model(OPENAI_LITE_MODEL)
                             .temperature(0.0)
                             .maxTokens(50)
                             .streamUsage(true)

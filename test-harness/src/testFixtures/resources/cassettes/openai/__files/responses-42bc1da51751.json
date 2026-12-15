@@ -1,0 +1,115 @@
+{
+  "access_programs": null,
+  "background": false,
+  "billing": {
+    "payer": "developer"
+  },
+  "completed_at": 1797364257,
+  "created_at": 1797364254,
+  "error": null,
+  "frequency_penalty": 0.0,
+  "id": "resp_0a1c4eac6142b72b016b219a1eda7c87d0babe1eacaf4c06f2",
+  "image": {
+    "context_compression": "disabled"
+  },
+  "incomplete_details": null,
+  "input_transformations": [],
+  "instructions": null,
+  "max_output_tokens": null,
+  "max_tool_calls": null,
+  "model": "gpt-6-luna",
+  "moderation": null,
+  "object": "response",
+  "output": [
+    {
+      "content": [],
+      "encrypted_content": "gAAAAABrIZog19LjMDlOvByHBtVlgHlkpnSFnqzz4IVIrMbHHL1ddnvlnbSizxbYB10PZprobD3CDdu6KjhHv0Ka4AN9qiyKJQuLjRuDwPxTccad1HMrd4A8DBMI8fM9_MnPqST4xubZ_iZtA7WfAe8J4C1yZ7Bh2MSWNEER7QYwZJI5-ROtqaFoc_YLADyeb_uIH0nzeS5AU6Acbin-R3zyrXL1E67XvC_2UPco8aq2K2JUEq_FPDgxDdp6RRUv3WINmEOegRuXo-7ERCbNKi7TNU5wyiml3s8gnK9JwyR_Qv6_U3X3q3lYsujg_F-CqF_359JLchaImHggrDt9AnNzYeSF5TITzcIvP72gpvM6DEcOnjmgXfr04YH0RIgcSICN1j4QU-1tYVlIs8ZiUJPVeaf28IyLo7a44AcgJDcS_BXrzK6BvtUlGyqITsIwYFVqlyP_khT4qmG-QIVu5Vsgv_AcoMH4N-xVcEepfweyI91HVaiCrUVIXaB2c-1RoV8FZykFwTSQnIspkCnIj79RvENyEXvIw67qtWIA8QLhLGZka5G1DnSAG5Ork6Nb8_gtMn1Uf4c-vJYdCyeJWmdq8kwEK7WekgpUk-vCdKURHiy0vez4PZ20Vc9jH47qztzR_sRsxfFEaTQsV9r8sBQKQe2O5QT8YaWod3mBqFEB10LOv91vm_YgZ5ippOicJsoBCADQbMPnLjozs1_Mh5xRdviubK_Ww-x-f4FJ5JRHTaAyvlb9eUNlhZfbhBmT0gv5XmVtxcPfypClpLgZy3eihgUr-bjRNwqc-uTflQhUCukydhWjdxG5gK0FFhhMZDlpY9gIca99q7EIqmUp_hbh8okb-pxe6bXxYuQiy3qkx2niWN2YZ5stSaszGhS1HFYPrGsDbOYhy8k0d6rb6z7IpiaqsOFzfBJEqwiQ5TqWtv6WBvr7VDRbpC2s4fVdvP8Isv4YsBXiNS7lPaAUyG7aGuNP7r9hSir1dEMz5sd9sqapI4FzY1RdIzCYXEgqnsBnvoLo5w5DNby7jQ4dX6V2I2L9cnsEnui1T5SXe3WypyJbAJ2BOHvcbnJrYEazNdF9JKvyurQKVVgXJKGdMdefE5Pj1_WZqttoL7SieddcBjgsGmiPKyuCaZMxY6fB6x9z0nyxiHjFJ4OaTJHWAl0sm7zkRrpR_M-dJ2xrVzVe4q6jMJ8SqCMSsoO-kZbO60et-6TBbjDdc8QSW36a2zUow8PWv0d5nckv2c_gLb9iMRu7Ed5RahzGAisQ9QIIvxH1tATM3WbwJKjJ3EfMep6E6ksnZenWvfikydBfxt38u8oIdvLo4ybcEp3sAlOzY7f7nC1sosj6e8wgmCReMYP_WB-g3YP5XNaMLjAZMc-cjrS0UBdKBcaFmRr18y-ovygwTdhEe1RO0Ay482SSZ2EibD8aJCBwZCPfGVkdDeukbTWWkptwyXxIRoTqEnMZsECTQkPGCeYs4ozwpj_l7KNITpyweR8TO11tI749GkzyrkuwvyOquGBI0AcPJIC5ki9ZgoFzmfg-WyAqo8oyrXWlHb9jKKS9L93jy3zkbfKf4IfOUJOo6BB7XUlpILRAk3rjITPs5wuWmnF7jigPgHA3U5yC7gUM9NPVUBP2GB5eI_vgK01DpQ9Yki9iXFbQUcVQM-M1Bck1OsAdVEJAMcE9Ib2ty8QSBtiHRIlss2w5_UWX85HqkTY9Hvz34SzSuLumQWI3W6sxQvpjCHnxx9m97I9LARfYm2Bie1tznYg-yhrOg_Bs8eAOmHJ7so6QXiXC5c3i_PUhxWAcBcdf53QQ66OOfBaVYH4ortLoWdFT9R47GtFk8CIJDfVCy8QWRY2mbU16qAnuKe91i8HWSi3KQA4nV_HACSfLO96O3Avk4g57GEQjPvNzaLI_fUFeRh4MCWMlGzzdnHpn3aAVmlw3bDqtZTV_JAhn9b3Xny-a9Y97aQj93VDBwe4A3Z3H64Dx2g6nj73s3XLPDDWnJjBk6XDyoZIr_Xtu-fU0bIFT1H47Nwac6bs2YvgHzlP6NByYO2LLnappnqHKoOOGGxEC5f6VBPCM_mquULZUylAGaESutU1Kyn0VbbM3A-ArOw10PC6DqpGpqpe3O8mxyE3Rkg1Zl455xyLUFEDnizEwKdwfCN7x5tBps7Kukw1NPMuoL6Bhr5lA8Q19ymjrN4924VJ2lvRB1FFb6T7iq4eaLmjubugsUHJ5AOjymQR1yBjruRBd9kGBZDIF3W9u3PYnMYOdTxvi4zQgO9cUb3QcGgI9oEAFtY6p75j3X7kpYp1OZiePdE5P6s5NQcFzL1NYMohX4LCMgY--1r6T10QD-2vnTdMLMAgbQwKC8C_FJt1dKZDx8O9LOdv9o-3cWJR8hAGTJPliAq5GJlOLXvbP2HKjunyZJd1E294a_xSnM3OVP5ZL86m_5AqTA2goubazrjJ8IppwdhDigc65Fy2m-B5cyyzqi96JEd0ZaA0u_pCi2CBmwZ3QEeZu9I9VsphhJqopjFm6LVbbJzt3HABtHS1ehH1_ve0S4fSv-zmj7KGs6CTjIp9fXuHA2GPev7uu0lvqs1L3Npbp4QD7GOFbfdart38qatQJUXg_oqFstwrbXAStDdbWpG3NZ-aq6M1I7sKL63r_YNyh2ctCcGTQvwDiP9yPlYdlmrYLP6KkkxCUp-k4nj1DJpYB5PySQjwvnPuV5dwRjPp1DQWFXH03zR47clyx98vvPVnigADjj2oD7oTsa5v8kaMWQoVGrL0ksYWz0HaY5WF45VAKzDNh5JlKehNSft8rXTlPjbaiOAe-XY3xkRiSQUYz1QGTM8T3tv5nMkM1o4hk8fbnfrskG5ZiaJWoRLm2F8EgZWjWDLAGuuXZkQibkTykNDgRI4QCqUFf37Oe4ylz85eFmN4iPMQ6fN_NfqUn9TciUKo36W7e5WpKd-MZ_pFJkAgWhiGP7L5Vb-Td-2Hbj9HZY23AMSMP92Mx5YaWSl7bSO0udLGtDYm91pHsHSogHa3jXa7BbgmgnMebHg==",
+      "id": "rs_0a1c4eac6142b72b016b219a1f52f887d09e0452672c0e4269",
+      "summary": [
+        {
+          "text": "**Calculating sums**\n\nI’m trying to figure out the answer to a sum involving n(n+1) and its 10th value of 110. To solve it, I need to break it down: the sum from k=1 to 10 of k(k+1) includes the sum of squares and the sum of k. So that’ll be 385 for the sum of squares plus 55 for the sum of k, leading to a final total of 440. It looks straightforward, but let’s make sure the calculations are right!",
+          "type": "summary_text"
+        }
+      ],
+      "type": "reasoning"
+    },
+    {
+      "content": [
+        {
+          "annotations": [],
+          "logprobs": [],
+          "text": "Using \\(a_n=n(n+1)\\), the 10th term is\n\n\\[\na_{10}=10\\cdot11=\\boxed{110}.\n\\]\n\nThe sum of the first 10 terms is\n\n\\[\n\\sum_{n=1}^{10}n(n+1)\n=\\sum_{n=1}^{10}n^2+\\sum_{n=1}^{10}n\n=385+55\n=\\boxed{440}.\n\\]",
+          "type": "output_text"
+        }
+      ],
+      "id": "msg_0a1c4eac6142b72b016b219a20f0a487d08d27002ce327a76e",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+    }
+  ],
+  "parallel_tool_calls": true,
+  "presence_penalty": 0.0,
+  "previous_response_id": null,
+  "prompt_cache_key": null,
+  "prompt_cache_retention": "24h",
+  "reasoning": {
+    "context": "all_turns",
+    "effort": "high",
+    "mode": "standard",
+    "summary": "detailed"
+  },
+  "safety_identifier": null,
+  "service_tier": "default",
+  "status": "completed",
+  "store": false,
+  "temperature": 1.0,
+  "text": {
+    "format": {
+      "type": "text"
+    },
+    "verbosity": "medium"
+  },
+  "tool_choice": "auto",
+  "tool_usage": {
+    "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "image_tokens": 0,
+        "text_tokens": 0
+      },
+      "total_tokens": 0
+    },
+    "web_search": {
+      "num_requests": 0
+    }
+  },
+  "tools": [],
+  "top_logprobs": 0,
+  "top_p": 0.98,
+  "truncation": "disabled",
+  "usage": {
+    "input_tokens": 258,
+    "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+        "ttl_12h_tokens": 0,
+        "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+    },
+    "output_tokens": 147,
+    "output_tokens_details": {
+      "reasoning_tokens": 45
+    },
+    "total_tokens": 405
+  },
+  "user": null,
+  "metadata": {}
+}

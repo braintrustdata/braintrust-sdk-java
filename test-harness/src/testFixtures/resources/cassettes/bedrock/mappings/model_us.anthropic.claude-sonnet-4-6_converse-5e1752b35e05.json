@@ -19,8 +19,8 @@
     "status" : 200,
     "bodyFileName" : "model_us.anthropic.claude-sonnet-4-6_converse-5e1752b35e05.json",
     "headers" : {
-      "x-amzn-RequestId" : "9699c58c-62ec-40cb-abad-3a81b240eb7d",
-      "Date" : "Sat, 07 Nov 2026 05:43:28 GMT",
+      "x-amzn-RequestId" : "409eb347-2291-4d03-ad4f-31ea4be7b9ff",
+      "Date" : "Tue, 15 Dec 2026 19:50:52 GMT",
       "Content-Type" : "application/json"
     }
   },

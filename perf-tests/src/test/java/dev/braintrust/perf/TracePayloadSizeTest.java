@@ -1,5 +1,6 @@
 package dev.braintrust.perf;
 
+import static dev.braintrust.TestModels.OPENAI_LITE_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.sun.net.httpserver.HttpServer;
@@ -215,7 +216,7 @@ public class TracePayloadSizeTest {
                 OpenAiChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .temperature(0.0)
                         .build();
 

@@ -20,30 +20,34 @@
     "bodyFileName" : "chat_completions-b3799c77ab75.json",
     "headers" : {
       "Server" : "cloudflare",
+      "x-sd-routed-to" : "u155",
       "x-ratelimit-reset-tokens" : "0s",
-      "set-cookie" : "__cf_bm=d087GvIgyvUeqSvT55Q6uITADjqeZfKeQKUtn97wGH8-1794030181.7508175-1.0.1.1-kQ6OxMookg8gaU460DP70q37EIpIsrrUM6f42uTymbdLRgfgsFl3QC6CdBjejSnG5gnZfLew5eeI_xyhEmcS5k7ACH7WWeqkg7eFDm_FCXpPjfLtDtCzHVSswCoUZet_; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Sat, 07 Nov 2026 06:13:02 GMT",
+      "set-cookie" : "__cf_bm=SO3efg5AXE2O6Hxnsx8SkeIvSL7DkFv_oWN_n7f7X44-1797364223.7812562-1.0.1.1-PCqy7zCqzmWuJtImkjrGrwwCQ9hWlr8LJ0mvfQ1Lp3d109z51MYK0AzxefUmNJTt8cWhInc_4MtpOdmzZLHTM8ZxcY_zxdMgJ56hsgp5vH6.ke4nRBjUC2t_smqjDfHZ; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Tue, 15 Dec 2026 20:20:26 GMT",
       "Access-Control-Expose-Headers" : [ "CF-Ray", "X-Request-ID", "CF-Ray" ],
       "Strict-Transport-Security" : "max-age=31536000; includeSubDomains; preload",
+      "x-sd-route-type" : "1",
       "openai-project" : "proj_vsCSXafhhByzWOThMrJcZiw9",
       "Content-Type" : "application/json",
-      "x-request-id" : "req_bcd32ddbbcb4436f99c2fd2611f0672b",
+      "x-request-id" : "req_af43ef0033754806955343e54d7c8946",
       "x-ratelimit-limit-tokens" : "180000000",
       "openai-organization" : "braintrust-data",
-      "CF-Ray" : "a56a049bed752dc6-SEA",
+      "CF-Ray" : "a6a7fa1e9cd4f67a-SEA",
       "X-Content-Type-Options" : "nosniff",
       "x-ratelimit-reset-requests" : "2ms",
       "x-ratelimit-remaining-tokens" : "179999988",
       "x-openai-proxy-wasm" : "v0.1",
       "x-ratelimit-remaining-requests" : "29999",
-      "Date" : "Sat, 07 Nov 2026 05:43:02 GMT",
+      "Date" : "Tue, 15 Dec 2026 19:50:26 GMT",
       "CF-Cache-Status" : "DYNAMIC",
       "x-ratelimit-limit-requests" : "30000",
       "openai-version" : "2020-10-01",
-      "openai-processing-ms" : "1009",
-      "alt-svc" : "h3=\":443\"; ma=86400"
+      "openai-processing-ms" : "2701",
+      "Vary" : "Origin",
+      "alt-svc" : "h3=\":443\"; ma=86400",
+      "x-sd-band" : "0"
     }
   },
   "uuid" : "68d55ac9-46f2-3080-89a9-30b8cca7f3b6",
   "persistent" : true,
-  "insertionIndex" : 33
+  "insertionIndex" : 29
 }

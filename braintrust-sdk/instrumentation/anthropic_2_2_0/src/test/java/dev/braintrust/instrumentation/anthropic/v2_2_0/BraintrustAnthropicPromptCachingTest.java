@@ -1,5 +1,6 @@
 package dev.braintrust.instrumentation.anthropic.v2_2_0;
 
+import static dev.braintrust.TestModels.ANTHROPIC_CACHING_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.anthropic.client.AnthropicClient;
@@ -29,7 +30,6 @@ import org.junit.jupiter.api.Test;
  * replay. Recording requires a cold cache; repeated recordings must wait for the cache TTLs.
  */
 public class BraintrustAnthropicPromptCachingTest {
-    private static final String TEST_MODEL = "claude-sonnet-4-5-20250929";
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
     /**
@@ -109,7 +109,7 @@ public class BraintrustAnthropicPromptCachingTest {
 
         var request =
                 MessageCreateParams.builder()
-                        .model(TEST_MODEL)
+                        .model(ANTHROPIC_CACHING_MODEL)
                         .systemOfTextBlockParams(List.of(systemBlock1h, systemBlock5m))
                         .addUserMessage("What is the capital of France?")
                         .maxTokens(128)

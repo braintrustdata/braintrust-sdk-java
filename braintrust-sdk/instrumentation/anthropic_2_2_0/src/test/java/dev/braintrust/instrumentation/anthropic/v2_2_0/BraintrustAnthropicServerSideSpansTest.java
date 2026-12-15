@@ -1,5 +1,6 @@
 package dev.braintrust.instrumentation.anthropic.v2_2_0;
 
+import static dev.braintrust.TestModels.ANTHROPIC_SEARCH_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.anthropic.client.AnthropicClient;
@@ -27,7 +28,6 @@ import org.junit.jupiter.api.Test;
  * case exercised here.
  */
 public class BraintrustAnthropicServerSideSpansTest {
-    private static final String TEST_MODEL = "claude-sonnet-4-5-20250929";
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
     private static final AttributeKey<String> SPAN_ATTRIBUTES =
             AttributeKey.stringKey("braintrust.span_attributes");
@@ -52,7 +52,7 @@ public class BraintrustAnthropicServerSideSpansTest {
 
     private static MessageCreateParams webSearchRequest() {
         return MessageCreateParams.builder()
-                .model(Model.of(TEST_MODEL))
+                .model(Model.of(ANTHROPIC_SEARCH_MODEL))
                 .maxTokens(1024)
                 .addUserMessage(
                         "Search the web for one recent AI news headline and answer in one"

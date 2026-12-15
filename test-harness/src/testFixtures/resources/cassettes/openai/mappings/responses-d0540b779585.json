@@ -1,0 +1,48 @@
+{
+  "id" : "55c04fb1-c9d9-31f8-850c-c46531109ace",
+  "name" : "responses",
+  "request" : {
+    "url" : "/responses",
+    "method" : "POST",
+    "headers" : {
+      "Content-Type" : {
+        "equalTo" : "application/json"
+      }
+    },
+    "bodyPatterns" : [ {
+      "equalToJson" : "{\n  \"model\" : \"gpt-4o-mini\",\n  \"input\" : [ {\n    \"type\" : \"message\",\n    \"role\" : \"user\",\n    \"content\" : [ {\n      \"type\" : \"input_text\",\n      \"text\" : \"is it hotter in Paris or New York right now?\"\n    } ]\n  }, {\n    \"type\" : \"function_call\",\n    \"call_id\" : \"call_wjG4vo1OSMhXJzAJWthbVfLt\",\n    \"name\" : \"getWeather\",\n    \"arguments\" : \"{\\\"arg0\\\":\\\"Paris\\\"}\"\n  }, {\n    \"type\" : \"function_call\",\n    \"call_id\" : \"call_O50mj6mOcJw81IBq33dhOrUh\",\n    \"name\" : \"getWeather\",\n    \"arguments\" : \"{\\\"arg0\\\":\\\"New York\\\"}\"\n  }, {\n    \"type\" : \"function_call_output\",\n    \"call_id\" : \"call_wjG4vo1OSMhXJzAJWthbVfLt\",\n    \"output\" : \"The weather in Paris is sunny with 72°F temperature.\"\n  }, {\n    \"type\" : \"function_call_output\",\n    \"call_id\" : \"call_O50mj6mOcJw81IBq33dhOrUh\",\n    \"output\" : \"The weather in New York is sunny with 72°F temperature.\"\n  } ],\n  \"stream\" : false,\n  \"store\" : false,\n  \"temperature\" : 0.0,\n  \"tools\" : [ {\n    \"type\" : \"function\",\n    \"name\" : \"getForecast\",\n    \"description\" : \"Get weather forecast for next N days\",\n    \"parameters\" : {\n      \"type\" : \"object\",\n      \"properties\" : {\n        \"arg0\" : {\n          \"type\" : \"string\"\n        },\n        \"arg1\" : {\n          \"type\" : \"integer\"\n        }\n      },\n      \"required\" : [ \"arg0\", \"arg1\" ]\n    }\n  }, {\n    \"type\" : \"function\",\n    \"name\" : \"getWeather\",\n    \"description\" : \"Get current weather for a location\",\n    \"parameters\" : {\n      \"type\" : \"object\",\n      \"properties\" : {\n        \"arg0\" : {\n          \"type\" : \"string\"\n        }\n      },\n      \"required\" : [ \"arg0\" ]\n    }\n  } ]\n}",
+      "ignoreArrayOrder" : true,
+      "ignoreExtraElements" : false
+    } ]
+  },
+  "response" : {
+    "status" : 200,
+    "bodyFileName" : "responses-d0540b779585.json",
+    "headers" : {
+      "x-request-id" : "req_19533b75c77743c0a3109d4a451662b6",
+      "x-ratelimit-limit-tokens" : "150000000",
+      "openai-organization" : "braintrust-data",
+      "Server" : "cloudflare",
+      "CF-Ray" : "a6a802341f3adef1-SEA",
+      "X-Content-Type-Options" : "nosniff",
+      "x-ratelimit-reset-requests" : "2ms",
+      "x-ratelimit-remaining-tokens" : "149999630",
+      "x-ratelimit-remaining-requests" : "29999",
+      "Date" : "Tue, 15 Dec 2026 19:55:55 GMT",
+      "x-ratelimit-reset-tokens" : "0s",
+      "access-control-expose-headers" : [ "X-Request-ID, Server-Timing-Total, X-OpenAI-Inference-Capacity-Reason", "CF-Ray", "CF-Ray" ],
+      "set-cookie" : "__cf_bm=oJXHI4KGA1YWVhZLzciiMZmJL9Zvvi5CN_XU3bxoC80-1797364554.9001367-1.0.1.1-3v7yl8VCh3VqXv7QwXqpr8xBGIpRt.PUQCNTk8qu6CfhVVwyHNI1PMBscqKUBz5RT0ASOpcuO7RjE9AP0r7kRP11tHJ2NtlFQFUsiy_8BTS6rEHR9gxzlDm6YKnirAJt; HttpOnly; SameSite=None; Partitioned; Secure; Path=/; Domain=api.openai.com; Expires=Tue, 15 Dec 2026 20:25:55 GMT",
+      "Strict-Transport-Security" : "max-age=31536000; includeSubDomains; preload",
+      "CF-Cache-Status" : "DYNAMIC",
+      "x-ratelimit-limit-requests" : "30000",
+      "openai-version" : "2020-10-01",
+      "openai-processing-ms" : "810",
+      "alt-svc" : "h3=\":443\"; ma=86400",
+      "openai-project" : "proj_vsCSXafhhByzWOThMrJcZiw9",
+      "Content-Type" : "application/json"
+    }
+  },
+  "uuid" : "55c04fb1-c9d9-31f8-850c-c46531109ace",
+  "persistent" : true,
+  "insertionIndex" : 38
+}
