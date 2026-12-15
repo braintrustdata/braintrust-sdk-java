@@ -1,5 +1,7 @@
 package dev.braintrust.instrumentation.springai.v1_0_0;
 
+import static dev.braintrust.TestModels.ANTHROPIC_LITE_MODEL;
+import static dev.braintrust.TestModels.OPENAI_LITE_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -31,7 +33,6 @@ import org.springframework.ai.tool.function.FunctionToolCallback;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class BraintrustSpringAITest {
-    private static final String TEST_MODEL = "claude-haiku-4-5";
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
     @BeforeAll
@@ -67,11 +68,12 @@ public class BraintrustSpringAITest {
 
     static Stream<Provider> providers() {
         return Stream.of(
-                new Provider("openai", "openai", "gpt-4o-mini", TestHarness::openAiBaseUrl, true),
+                new Provider(
+                        "openai", "openai", OPENAI_LITE_MODEL, TestHarness::openAiBaseUrl, true),
                 new Provider(
                         "anthropic",
                         "anthropic",
-                        TEST_MODEL,
+                        ANTHROPIC_LITE_MODEL,
                         TestHarness::anthropicBaseUrl,
                         false));
     }
@@ -94,7 +96,7 @@ public class BraintrustSpringAITest {
                         .openAiApi(api)
                         .defaultOptions(
                                 OpenAiChatOptions.builder()
-                                        .model("gpt-4o-mini")
+                                        .model(OPENAI_LITE_MODEL)
                                         .temperature(0.0)
                                         .maxTokens(50)
                                         .build())
@@ -110,7 +112,7 @@ public class BraintrustSpringAITest {
                         .anthropicApi(api)
                         .defaultOptions(
                                 AnthropicChatOptions.builder()
-                                        .model(TEST_MODEL)
+                                        .model(ANTHROPIC_LITE_MODEL)
                                         .temperature(0.0)
                                         .maxTokens(50)
                                         .build())
@@ -240,7 +242,8 @@ public class BraintrustSpringAITest {
     @SneakyThrows
     void testStreamWithTools() {
         Provider provider =
-                new Provider("openai", "openai", "gpt-4o-mini", TestHarness::openAiBaseUrl, true);
+                new Provider(
+                        "openai", "openai", OPENAI_LITE_MODEL, TestHarness::openAiBaseUrl, true);
         ChatModel chatModel = buildChatModel(provider);
 
         var weatherTool =
@@ -253,7 +256,7 @@ public class BraintrustSpringAITest {
                 new Prompt(
                         "What is the weather in Paris, France?",
                         OpenAiChatOptions.builder()
-                                .model("gpt-4o-mini")
+                                .model(OPENAI_LITE_MODEL)
                                 .temperature(0.0)
                                 .maxTokens(256)
                                 .streamUsage(true)
@@ -317,7 +320,11 @@ public class BraintrustSpringAITest {
     void testAnthropicStreamWithTools() {
         Provider provider =
                 new Provider(
-                        "anthropic", "anthropic", TEST_MODEL, TestHarness::anthropicBaseUrl, false);
+                        "anthropic",
+                        "anthropic",
+                        ANTHROPIC_LITE_MODEL,
+                        TestHarness::anthropicBaseUrl,
+                        false);
         ChatModel chatModel = buildChatModel(provider);
 
         var weatherTool =
@@ -328,7 +335,7 @@ public class BraintrustSpringAITest {
 
         var options =
                 AnthropicChatOptions.builder()
-                        .model(TEST_MODEL)
+                        .model(ANTHROPIC_LITE_MODEL)
                         .temperature(0.0)
                         .maxTokens(1024)
                         .toolCallbacks(weatherTool)
@@ -458,7 +465,7 @@ public class BraintrustSpringAITest {
             return new Prompt(
                     "What is the capital of France?",
                     OpenAiChatOptions.builder()
-                            .model("gpt-4o-mini")
+                            .model(OPENAI_LITE_MODEL)
                             .temperature(0.0)
                             .maxTokens(50)
                             .streamUsage(true)

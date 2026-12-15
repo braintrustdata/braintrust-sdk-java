@@ -1,5 +1,6 @@
 package dev.braintrust.instrumentation.genai.v1_18_0;
 
+import static dev.braintrust.TestModels.GEMINI_LITE_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -19,7 +20,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class BraintrustGenAITest {
-    private static final String MODEL_ID = "gemini-3.1-flash-lite";
     private static final ObjectMapper JSON_MAPPER = new ObjectMapper();
 
     @BeforeAll
@@ -101,7 +101,7 @@ public class BraintrustGenAITest {
 
         var response =
                 geminiClient.models.generateContent(
-                        MODEL_ID, "What is the capital of France?", config);
+                        GEMINI_LITE_MODEL, "What is the capital of France?", config);
 
         // Verify the response
         assertNotNull(response);
@@ -133,7 +133,7 @@ public class BraintrustGenAITest {
         assertNotNull(metadataJson, "braintrust.metadata should be set");
         var metadata = JSON_MAPPER.readTree(metadataJson);
         assertEquals("google", metadata.get("provider").asText());
-        assertEquals(MODEL_ID, metadata.get("model").asText());
+        assertEquals(GEMINI_LITE_MODEL, metadata.get("model").asText());
         assertEquals(0.0, metadata.get("temperature").asDouble());
         assertEquals(50, metadata.get("maxOutputTokens").asInt());
 
@@ -157,7 +157,7 @@ public class BraintrustGenAITest {
                 span.getAttributes().get(AttributeKey.stringKey("braintrust.input_json"));
         assertNotNull(inputJson, "braintrust.input_json should be set");
         var input = JSON_MAPPER.readTree(inputJson);
-        assertEquals(MODEL_ID, input.get("model").asText());
+        assertEquals(GEMINI_LITE_MODEL, input.get("model").asText());
         assertTrue(input.has("contents"), "input should have contents");
         assertTrue(input.has("config"), "input should have config");
 
@@ -189,7 +189,7 @@ public class BraintrustGenAITest {
         // Call async method and wait for completion
         var responseFuture =
                 geminiClient.async.models.generateContent(
-                        MODEL_ID, "What is the capital of Germany?", config);
+                        GEMINI_LITE_MODEL, "What is the capital of Germany?", config);
 
         var response = responseFuture.get(); // Wait for completion
 
@@ -223,7 +223,7 @@ public class BraintrustGenAITest {
         assertNotNull(metadataJson, "braintrust.metadata should be set");
         var metadata = JSON_MAPPER.readTree(metadataJson);
         assertEquals("google", metadata.get("provider").asText());
-        assertEquals(MODEL_ID, metadata.get("model").asText());
+        assertEquals(GEMINI_LITE_MODEL, metadata.get("model").asText());
         assertEquals(0.0, metadata.get("temperature").asDouble());
         assertEquals(50, metadata.get("maxOutputTokens").asInt());
 
@@ -247,7 +247,7 @@ public class BraintrustGenAITest {
                 span.getAttributes().get(AttributeKey.stringKey("braintrust.input_json"));
         assertNotNull(inputJson, "braintrust.input_json should be set");
         var input = JSON_MAPPER.readTree(inputJson);
-        assertEquals(MODEL_ID, input.get("model").asText());
+        assertEquals(GEMINI_LITE_MODEL, input.get("model").asText());
         assertTrue(input.has("contents"), "input should have contents");
         assertTrue(input.has("config"), "input should have config");
 

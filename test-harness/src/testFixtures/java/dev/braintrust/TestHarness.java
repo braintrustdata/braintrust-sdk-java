@@ -544,7 +544,8 @@ public class TestHarness implements AutoCloseable {
                 new ModelParams(
                         ModelParams.SchemaType.OpenAIModelParams,
                         new OpenAIModelParams().temperature(java.math.BigDecimal.ZERO));
-        var options = new PromptOptionsNullish().model("gpt-4o-mini").params(modelParams);
+        var options =
+                new PromptOptionsNullish().model(TestModels.OPENAI_LITE_MODEL).params(modelParams);
 
         var promptData =
                 new PromptDataNullish().prompt(promptBlock).options(options).parser(parser);

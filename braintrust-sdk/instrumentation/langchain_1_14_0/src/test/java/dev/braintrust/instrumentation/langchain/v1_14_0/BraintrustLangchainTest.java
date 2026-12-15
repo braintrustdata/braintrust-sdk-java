@@ -1,5 +1,8 @@
 package dev.braintrust.instrumentation.langchain.v1_14_0;
 
+import static dev.braintrust.TestModels.OPENAI_LITE_MODEL;
+import static dev.braintrust.TestModels.OPENAI_SEARCH_MODEL;
+import static dev.braintrust.TestModels.OPENAI_TOOL_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -59,7 +62,7 @@ public class BraintrustLangchainTest {
                 OpenAiChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -89,7 +92,9 @@ public class BraintrustLangchainTest {
 
         assertOpenAiIdsCaptured(span);
         assertEquals(
-                "gpt-4o-mini", metadata.get("model").asText(), "Model should be 'gpt-4o-mini'");
+                OPENAI_LITE_MODEL,
+                metadata.get("model").asText(),
+                "Model should match the request");
 
         String metricsJson = attributes.get(AttributeKey.stringKey("braintrust.metrics"));
         assertNotNull(metricsJson, "Metrics should be present");
@@ -136,7 +141,7 @@ public class BraintrustLangchainTest {
                 OpenAiResponsesChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .build();
 
         var response = model.chat(UserMessage.from("What is the capital of France?"));
@@ -188,7 +193,7 @@ public class BraintrustLangchainTest {
                 OpenAiResponsesStreamingChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -299,8 +304,8 @@ public class BraintrustLangchainTest {
                 OpenAiResponsesStreamingChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        // gpt-4o-mini accepts the tool but never searches
-                        .modelName("gpt-4o")
+                        // Use the search model to exercise server-side web search.
+                        .modelName(OPENAI_SEARCH_MODEL)
                         .temperature(0.0)
                         .serverTools(List.of(Map.of("type", "web_search_preview")))
                         .build();
@@ -366,7 +371,7 @@ public class BraintrustLangchainTest {
                 OpenAiStreamingChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -451,7 +456,9 @@ public class BraintrustLangchainTest {
 
         assertOpenAiIdsCaptured(llmSpan);
         assertEquals(
-                "gpt-4o-mini", metadata.get("model").asText(), "Model should be 'gpt-4o-mini'");
+                OPENAI_LITE_MODEL,
+                metadata.get("model").asText(),
+                "Model should match the request");
 
         String metricsJson = attributes.get(AttributeKey.stringKey("braintrust.metrics"));
         assertNotNull(metricsJson, "Metrics should be present");
@@ -500,7 +507,7 @@ public class BraintrustLangchainTest {
                 OpenAiStreamingChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o")
+                        .modelName(OPENAI_TOOL_MODEL)
                         .temperature(0.0)
                         .build();
 
@@ -622,7 +629,7 @@ public class BraintrustLangchainTest {
                                 OpenAiChatModel.builder()
                                         .apiKey(testHarness.openAiApiKey())
                                         .baseUrl(testHarness.openAiBaseUrl())
-                                        .modelName("gpt-4o-mini")
+                                        .modelName(OPENAI_LITE_MODEL)
                                         .temperature(0.0)
                                         .build())
                         .tools(new WeatherTools())
@@ -698,7 +705,7 @@ public class BraintrustLangchainTest {
                                         OpenAiResponsesChatModel.builder()
                                                 .apiKey(testHarness.openAiApiKey())
                                                 .baseUrl(testHarness.openAiBaseUrl())
-                                                .modelName("gpt-4o-mini")
+                                                .modelName(OPENAI_LITE_MODEL)
                                                 .temperature(0.0)
                                                 .build())
                                 .tools(new WeatherTools())
@@ -778,8 +785,9 @@ public class BraintrustLangchainTest {
                                         OpenAiResponsesChatModel.builder()
                                                 .apiKey(testHarness.openAiApiKey())
                                                 .baseUrl(testHarness.openAiBaseUrl())
-                                                // gpt-4o-mini accepts the tool but never searches
-                                                .modelName("gpt-4o")
+                                                // Use the search model to exercise server-side web
+                                                // search.
+                                                .modelName(OPENAI_SEARCH_MODEL)
                                                 .temperature(0.0)
                                                 .serverTools(
                                                         List.of(
@@ -843,7 +851,7 @@ public class BraintrustLangchainTest {
                 OpenAiResponsesChatModel.builder()
                         .apiKey(testHarness.openAiApiKey())
                         .baseUrl(testHarness.openAiBaseUrl())
-                        .modelName("gpt-4o-mini")
+                        .modelName(OPENAI_LITE_MODEL)
                         .build();
         unwrapHttpClient(model);
         assertFalse(
@@ -903,7 +911,7 @@ public class BraintrustLangchainTest {
                                 OpenAiChatModel.builder()
                                         .apiKey(testHarness.openAiApiKey())
                                         .baseUrl(testHarness.openAiBaseUrl())
-                                        .modelName("gpt-4o-mini")
+                                        .modelName(OPENAI_LITE_MODEL)
                                         .build())
                         .tools(new WeatherTools())
                         .executeToolsConcurrently();

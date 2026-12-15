@@ -1,5 +1,7 @@
 package dev.braintrust.instrumentation.awsbedrock.v2_30_0;
 
+import static dev.braintrust.TestModels.BEDROCK_AMAZON_LITE_MODEL;
+import static dev.braintrust.TestModels.BEDROCK_ANTHROPIC_LITE_MODEL;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
@@ -46,8 +48,8 @@ public class BraintrustAWSBedrockTest {
 
     static Stream<Arguments> modelProvider() {
         return Stream.of(
-                Arguments.of("us.anthropic.claude-haiku-4-5-20251001-v1:0"),
-                Arguments.of("us.amazon.nova-lite-v1:0"));
+                Arguments.of(BEDROCK_ANTHROPIC_LITE_MODEL),
+                Arguments.of(BEDROCK_AMAZON_LITE_MODEL));
     }
 
     @ParameterizedTest(name = "converse with {0}")
@@ -106,7 +108,7 @@ public class BraintrustAWSBedrockTest {
     @Test
     @SneakyThrows
     void converseStreamProducesLlmSpan() {
-        String modelId = "us.anthropic.claude-haiku-4-5-20251001-v1:0";
+        String modelId = BEDROCK_ANTHROPIC_LITE_MODEL;
 
         try (var client = bedrockUtils.asyncClientBuilder().build()) {
             var accumulatedText = new AtomicReference<>(new StringBuilder());
