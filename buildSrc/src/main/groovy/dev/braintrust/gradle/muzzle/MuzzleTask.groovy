@@ -5,6 +5,7 @@ import org.gradle.api.GradleException
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Input
@@ -14,7 +15,7 @@ import org.gradle.api.tasks.TaskAction
 /**
  * Gradle task that runs muzzle checks against multiple library versions.
  *
- * <p>For each {@link MuzzleDirective}, it resolves all matching versions from Maven Central,
+ * <p>For each {@link MuzzleDirective}, it selects target versions (see {@link #getMode()}),
  * creates an isolated classloader for each version, and verifies that the instrumentation's
  * muzzle references (and helper classes) either match or don't match as expected.
  */
@@ -29,6 +30,22 @@ abstract class MuzzleTask extends DefaultTask {
 
     @OutputFile
     abstract RegularFileProperty getReportFile()
+
+    static final String MODE_DECLARED = 'declared'
+    static final String MODE_FULL = 'full'
+
+    /**
+     * How target versions are selected for each directive (defaults to {@code MUZZLE_MODE},
+     * else {@value #MODE_DECLARED}):
+     * <ul>
+     *   <li>{@value #MODE_DECLARED}: only versions declared in the build: pinned versions, else the
+     *       range's inclusive lower bound. No Maven Central lookups, so results are deterministic.</li>
+     *   <li>{@value #MODE_FULL}: pinned versions, else every release in the range discovered from
+     *       Maven Central. Downloads several GB and changes as upstream publishes.</li>
+     * </ul>
+     */
+    @Input
+    abstract Property<String> getMode()
 
     private List<Map> resolvedTargets
 
@@ -87,7 +104,7 @@ abstract class MuzzleTask extends DefaultTask {
             List<String> versions
             try {
                 versions = directive.pinnedVersions
-                        ? directive.pinnedVersions.toList() : sampleVersions(discoverVersions(directive))
+                        ? directive.pinnedVersions.toList() : rangeVersions(directive)
             } catch (Exception e) {
                 throw new GradleException("[muzzle] Failed to resolve versions for ${directive}: ${e.message}", e)
             }
@@ -111,16 +128,22 @@ abstract class MuzzleTask extends DefaultTask {
         return resolvedTargets
     }
 
-    /**
-     * Unless {@code MUZZLE_SCAN_FULL_RANGE=true}, only check the oldest, middle and newest
-     * versions of a discovered range. Checking every release downloads several GB for
-     * frequently-published libraries.
-     */
-    private List<String> sampleVersions(List<String> versions) {
-        if (project.providers.environmentVariable('MUZZLE_SCAN_FULL_RANGE').getOrElse('false').toBoolean()) {
-            return versions
+    private List<String> rangeVersions(MuzzleDirective directive) {
+        String selectedMode = mode.get()
+        switch (selectedMode) {
+            case MODE_FULL:
+                return discoverVersions(directive)
+            case MODE_DECLARED:
+                String lower = MavenVersions.inclusiveLowerBound(directive.versions)
+                if (directive.skipVersions.contains(lower)) {
+                    throw new GradleException("[muzzle] Lower bound ${lower} of ${directive.versions} is skipped; "
+                            + 'raise the lower bound or pin versions instead')
+                }
+                return [lower]
+            default:
+                throw new GradleException("[muzzle] Unknown MUZZLE_MODE '${selectedMode}'; "
+                        + "expected '${MODE_DECLARED}' or '${MODE_FULL}'")
         }
-        return MavenVersions.sample(versions)
     }
 
     protected List<String> discoverVersions(MuzzleDirective directive) {
@@ -131,6 +154,7 @@ abstract class MuzzleTask extends DefaultTask {
         group = 'verification'
         description = 'Checks instrumentation muzzle references against library versions'
         reportFile.convention(project.layout.buildDirectory.file('reports/muzzle/result.txt'))
+        mode.convention(project.providers.environmentVariable('MUZZLE_MODE').orElse(MODE_DECLARED))
         // Discovery uses live project configurations and must not be replayed from a
         // configuration-cache snapshot. Build-cache result reuse is independent of this.
         notCompatibleWithConfigurationCache('Muzzle discovers current published targets before build-cache lookup')

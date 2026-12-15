@@ -6,16 +6,16 @@ import static org.junit.jupiter.api.Assertions.*
 
 class MavenVersionsTest {
     @Test
-    void sampleKeepsSmallRanges() {
-        assertEquals([], MavenVersions.sample([]))
-        assertEquals(['1.0'], MavenVersions.sample(['1.0']))
-        assertEquals(['1.0', '2.0'], MavenVersions.sample(['1.0', '2.0']))
-        assertEquals(['1.0', '2.0', '3.0'], MavenVersions.sample(['1.0', '2.0', '3.0']))
+    void inclusiveLowerBound() {
+        assertEquals('2.0', MavenVersions.inclusiveLowerBound('[2.0,)'))
+        assertEquals('2.0', MavenVersions.inclusiveLowerBound('[2.0,3.0)'))
+        assertEquals('2.0', MavenVersions.inclusiveLowerBound(' [2.0, 3.0] '))
     }
 
     @Test
-    void sampleTakesMinMiddleMax() {
-        assertEquals(['1.0', '3.0', '4.0'], MavenVersions.sample(['1.0', '2.0', '3.0', '4.0']))
-        assertEquals(['1.0', '3.0', '5.0'], MavenVersions.sample(['1.0', '2.0', '3.0', '4.0', '5.0']))
+    void inclusiveLowerBoundRejectsMissingOrExclusiveBounds() {
+        assertThrows(IllegalArgumentException) { MavenVersions.inclusiveLowerBound('[,]') }
+        assertThrows(IllegalArgumentException) { MavenVersions.inclusiveLowerBound('[,2.0)') }
+        assertThrows(IllegalArgumentException) { MavenVersions.inclusiveLowerBound('(2.0,)') }
     }
 }

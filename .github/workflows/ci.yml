@@ -51,6 +51,8 @@ jobs:
       run: chmod +x gradlew
 
     - name: Run all checks and tests
+      # Muzzle checks only build-declared versions here (MUZZLE_MODE=declared, the default) so
+      # upstream releases can't break the gate; full ranges run in forward-compatibility-test.
       run: ./gradlew compileTestJava publishToMavenLocal check
 
     - name: Save Gradle state
@@ -130,6 +132,89 @@ jobs:
       with:
         name: build-logic-test-results
         path: 'buildSrc/build/test-results/test/'
+
+  # Nightly/manual only: tests against the latest upstream releases, so it never gates PRs.
+  forward-compatibility-test:
+    name: forward-compatibility-test (${{ matrix.check }})
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [ datadog, muzzle ]
+
+    steps:
+    - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      with:
+        persist-credentials: false
+
+    - name: Set up JDK 17
+      uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+      with:
+        java-version: 17
+        distribution: 'temurin'
+
+    - name: Restore compatibility Gradle state
+      id: gradle-cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: gradle-forward-${{ matrix.check }}-v1-${{ runner.os }}-${{ runner.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+        restore-keys: |
+          gradle-forward-${{ matrix.check }}-v1-${{ runner.os }}-${{ runner.arch }}-
+          gradle-ci-v1-${{ runner.os }}-${{ runner.arch }}-
+
+    - name: Setup Gradle
+      uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+      with:
+        cache-disabled: true
+
+    - name: Test latest released Datadog agent
+      if: matrix.check == 'datadog'
+      shell: bash
+      run: |
+        metadata=$(curl --fail --silent --show-error --max-time 60 \
+          https://repo.maven.apache.org/maven2/com/datadoghq/dd-java-agent/maven-metadata.xml)
+        # Ignore prereleases, even when Maven's <latest> or <release> points at one.
+        version=$(printf '%s\n' "$metadata" |
+          sed -nE 's/.*<version>([0-9]+\.[0-9]+\.[0-9]+)<\/version>.*/\1/p' |
+          sort -V | tail -n 1)
+        if [ -z "$version" ]; then
+          echo '::error::No stable Datadog agent release found in Maven Central metadata.'
+          exit 1
+        fi
+        echo "Testing Datadog agent $version"
+        echo "Datadog agent: \`$version\` (all local smoke modes)" >> "$GITHUB_STEP_SUMMARY"
+        ./gradlew :braintrust-java-agent:smoke-test:dd-agent:smokeTestCustom \
+          "-PddVersion=$version" --refresh-dependencies --console=plain
+
+    - name: Check full muzzle compatibility ranges
+      if: matrix.check == 'muzzle'
+      env:
+        MUZZLE_MODE: full
+      # --continue checks independent modules even if another module is incompatible.
+      run: ./gradlew muzzle --continue --refresh-dependencies --console=plain --no-configuration-cache
+
+    - name: Save compatibility Gradle state
+      if: success() && (github.event_name == 'pull_request' || github.ref == format('refs/heads/{0}', github.event.repository.default_branch)) && steps.gradle-cache.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches
+          ~/.gradle/wrapper
+        key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
+
+    - name: Upload muzzle reports
+      if: always() && matrix.check == 'muzzle'
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      with:
+        name: forward-compatibility-muzzle-reports
+        path: '**/build/reports/muzzle/'
+        if-no-files-found: ignore
 
   # Preserve the existing required status check while the expensive jobs overlap.
   build:
