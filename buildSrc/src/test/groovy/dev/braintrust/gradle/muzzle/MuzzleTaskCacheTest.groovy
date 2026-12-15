@@ -118,6 +118,7 @@ tasks.register('discoveredMuzzle', DiscoveredMuzzleTask) {
         project(':braintrust-java-agent:bootstrap').sourceSets.main.output.files.toList()
     })
     reportFile = layout.buildDirectory.file('reports/muzzle/discoveredMuzzle.txt')
+    mode = providers.gradleProperty('muzzleMode').orElse('full')
 }
 ''')
         put('src/main/java/dev/braintrust/instrumentation/InstrumentationModule.java', '''
@@ -158,12 +159,12 @@ public class TestModule extends InstrumentationModule {
         artifact('target', '3.0', ['incompatible.txt': 'three'])
     }
 
-    private GradleRunner runner(String task) {
+    private GradleRunner runner(String task, String... extraArgs) {
         GradleRunner.create()
                 .withProjectDir(directory)
                 .withTestKitDir(new File(directory, 'testkit'))
                 .withPluginClasspath(System.getProperty('muzzle.test.classpath').split(File.pathSeparator).collect { new File(it) })
-                .withArguments(task, '--build-cache', '--offline', '--stacktrace', '--no-configuration-cache')
+                .withArguments([task, '--build-cache', '--offline', '--stacktrace', '--no-configuration-cache'] + extraArgs.toList())
     }
 
     private def initialSuccess(String task = 'muzzle') {
@@ -244,6 +245,32 @@ public class TestModule extends InstrumentationModule {
         def changed = runner('discoveredMuzzle').build()
         assertEquals(TaskOutcome.SUCCESS, changed.task(':discoveredMuzzle').outcome)
         assertTrue(report('discoveredMuzzle').text.contains('fixture:target:2.0 pass'))
+    }
+
+    @Test
+    void declaredModeChecksOnlyLowerBoundWithoutDiscovery() {
+        put('directive.properties', 'range=[2.0,)\nassertPass=true\n')
+        put('versions.txt', '1.0\n2.0\n3.0\n')
+        def result = runner('discoveredMuzzle', '-PmuzzleMode=declared').build()
+        assertEquals(TaskOutcome.SUCCESS, result.task(':discoveredMuzzle').outcome, result.output)
+        assertFalse(result.output.contains('Reading fresh fixture metadata'))
+        def text = report('discoveredMuzzle').text
+        assertTrue(text.contains('fixture:target:2.0 pass'), text)
+        assertTrue(text.contains('Checked 1 version(s)'), text)
+    }
+
+    @Test
+    void declaredModeRejectsRangeWithoutInclusiveLowerBound() {
+        put('directive.properties', 'range=(1.0,)\nassertPass=true\n')
+        def result = runner('discoveredMuzzle', '-PmuzzleMode=declared').buildAndFail()
+        assertTrue(result.output.contains('no inclusive lower bound'), result.output)
+    }
+
+    @Test
+    void unknownModeFails() {
+        put('directive.properties', 'range=[1.0,)\nassertPass=true\n')
+        def result = runner('discoveredMuzzle', '-PmuzzleMode=sample').buildAndFail()
+        assertTrue(result.output.contains("Unknown MUZZLE_MODE 'sample'"), result.output)
     }
 
     @Test

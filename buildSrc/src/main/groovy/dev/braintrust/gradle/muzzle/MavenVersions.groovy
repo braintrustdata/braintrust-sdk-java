@@ -33,13 +33,17 @@ class MavenVersions {
     }
 
     /**
-     * Returns the first, middle and last entries of a sorted version list (deduplicated).
+     * Returns the inclusive lower bound of a version range, e.g. {@code 2.0} for {@code [2.0,3.0)}.
+     * Ranges without one ({@code [,2.0)}, {@code (2.0,)}) have no declared version to check, so
+     * they must pin versions instead.
      */
-    static List<String> sample(List<String> sortedVersions) {
-        if (sortedVersions.size() <= 3) {
-            return sortedVersions
+    static String inclusiveLowerBound(String versionRange) {
+        def range = parseRange(versionRange)
+        if (range.lower == null || !range.lowerInclusive) {
+            throw new IllegalArgumentException(
+                    "Version range ${versionRange} has no inclusive lower bound; pin versions instead")
         }
-        return [sortedVersions.first(), sortedVersions[sortedVersions.size().intdiv(2)], sortedVersions.last()]
+        return range.lower
     }
 
     /**

@@ -22,19 +22,25 @@ public class BTInterceptor implements TraceInterceptor {
     public static void install() {
         if (!installed.compareAndExchange(false, true)) {
             try {
-                if (!DDSpanConverter.initialize()) {
+                DDSpanAdapter adapter;
+                try {
+                    adapter = DDCompatibility.resolve();
+                } catch (ReflectiveOperationException e) {
                     log.warn(
-                            "failed to initialize DD span converter. Braintrust traces will not be"
-                                    + " reported.");
+                            "Unsupported Datadog runtime: {}. Braintrust DD traces will not be"
+                                    + " reported.",
+                            e.getMessage());
                     return;
                 }
+                log.info("Datadog compatibility selected: adapter={}", adapter.name());
                 var tbBuilder =
                         SdkTracerProvider.builder().setIdGenerator(OverridableIdGenerator.INSTANCE);
                 Braintrust.get()
                         .openTelemetryEnable(
                                 tbBuilder, SdkLoggerProvider.builder(), SdkMeterProvider.builder());
                 final var traceProvider = tbBuilder.build();
-                var interceptor = new BTInterceptor(999, traceProvider);
+                var interceptor =
+                        new BTInterceptor(999, traceProvider, new DDSpanConverter(adapter));
                 if (!GlobalTracer.get().addTraceInterceptor(interceptor)) {
                     log.warn(
                             "trace interceptor install failed due to conflicting priorities."
@@ -53,10 +59,13 @@ public class BTInterceptor implements TraceInterceptor {
 
     private final int priority;
     private final Tracer tracer;
+    private final DDSpanConverter converter;
 
-    private BTInterceptor(int priority, SdkTracerProvider traceProvider) {
+    private BTInterceptor(
+            int priority, SdkTracerProvider traceProvider, DDSpanConverter converter) {
         this.priority = priority;
         this.tracer = BraintrustTracing.getTracer(traceProvider);
+        this.converter = converter;
     }
 
     @Override
@@ -68,7 +77,7 @@ public class BTInterceptor implements TraceInterceptor {
     public Collection<? extends MutableSpan> onTraceComplete(
             Collection<? extends MutableSpan> trace) {
         try {
-            List<SpanData> spanDataList = DDSpanConverter.convertTrace(List.copyOf(trace));
+            List<SpanData> spanDataList = converter.convertTrace(trace);
             DDSpanConverter.replayTrace(tracer, spanDataList);
         } catch (Exception e) {
             log.debug("failed to replay traces", e);

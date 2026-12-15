@@ -10,11 +10,8 @@ import io.opentelemetry.sdk.common.InstrumentationScopeInfo;
 import io.opentelemetry.sdk.resources.Resource;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.data.StatusData;
-import java.lang.reflect.Method;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.concurrent.atomic.AtomicReference;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -23,58 +20,14 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public class DDSpanConverter {
-    private static final AtomicReference<Method> contextMethod = new AtomicReference<>();
-    private static final AtomicReference<Method> getTraceIdMethod = new AtomicReference<>();
-    private static final AtomicReference<Method> getSpanIdMethod = new AtomicReference<>();
-    private static final AtomicBoolean successfulInit = new AtomicBoolean(false);
-    private static final Map<Class<?>, Optional<Method>> getParentIdMethods =
-            Collections.synchronizedMap(new WeakHashMap<>());
+    private final DDSpanAdapter adapter;
 
-    static {
-        initialize();
+    DDSpanConverter(DDSpanAdapter adapter) {
+        this.adapter = adapter;
     }
 
-    /**
-     * Initialize reflection handles for extracting IDs from DD spans. Must be called before {@link
-     * #convertTrace} or {@link #replayTrace}.
-     */
-    static synchronized boolean initialize() {
-        if (successfulInit.get()) {
-            return true;
-        }
-        try {
-            Class<?> agentSpanClass =
-                    Class.forName(
-                            "datadog.trace.bootstrap.instrumentation.api.AgentSpan", true, null);
-            contextMethod.set(agentSpanClass.getMethod("context"));
-
-            Class<?> agentSpanContextClass =
-                    Class.forName(
-                            "datadog.trace.bootstrap.instrumentation.api.AgentSpanContext",
-                            true,
-                            null);
-            getTraceIdMethod.set(agentSpanContextClass.getMethod("getTraceId"));
-            getSpanIdMethod.set(agentSpanContextClass.getMethod("getSpanId"));
-
-            log.debug("DD span converter reflection initialized successfully.");
-            successfulInit.set(true);
-            return true;
-        } catch (Exception e) {
-            log.error(
-                    "Failed to initialize DD span converter reflection — span conversion will not"
-                            + " work",
-                    e);
-            return false;
-        }
-    }
-
-    /** Converts a list of DD {@link MutableSpan}s (one trace) to OTel {@link SpanData}. */
-    static List<SpanData> convertTrace(List<MutableSpan> mutableSpans) throws Exception {
-        if (!successfulInit.get()) {
-            log.debug("Reflection not initialized — cannot convert DD spans");
-            return Collections.emptyList();
-        }
-
+    /** Converts a collection of DD {@link MutableSpan}s (one trace) to OTel {@link SpanData}. */
+    List<SpanData> convertTrace(Collection<? extends MutableSpan> mutableSpans) {
         List<SpanData> result = new ArrayList<>(mutableSpans.size());
         for (MutableSpan ddSpan : mutableSpans) {
             try {
@@ -233,19 +186,14 @@ public class DDSpanConverter {
         return sorted;
     }
 
-    private static SpanData convertSpan(MutableSpan ddSpan) throws Exception {
-        // Extract trace ID and span ID via reflection
-        Object agentSpanContext = contextMethod.get().invoke(ddSpan);
-        DDTraceId ddTraceId = (DDTraceId) getTraceIdMethod.get().invoke(agentSpanContext);
-        long ddSpanId = (long) getSpanIdMethod.get().invoke(agentSpanContext);
+    private SpanData convertSpan(MutableSpan ddSpan) throws ReflectiveOperationException {
+        Object agentSpanContext = adapter.context(ddSpan);
+        DDTraceId ddTraceId = adapter.traceId(agentSpanContext);
+        long ddSpanId = adapter.spanId(agentSpanContext);
 
-        // Find parent span ID via reflection
         long reflectedParentId = 0;
         try {
-            Optional<Method> getParentIdMethod = getParentIdMethod(agentSpanContext.getClass());
-            if (getParentIdMethod.isPresent()) {
-                reflectedParentId = (long) getParentIdMethod.get().invoke(agentSpanContext);
-            }
+            reflectedParentId = adapter.parentId(agentSpanContext);
         } catch (Exception e) {
             log.debug("Cannot determine parent span ID for '{}'", ddSpan.getResourceName());
         }
@@ -312,24 +260,6 @@ public class DDSpanConverter {
                 endEpochNanos,
                 attributes,
                 status);
-    }
-
-    private static Optional<Method> getParentIdMethod(Class<?> agentSpanContextClass) {
-        synchronized (getParentIdMethods) {
-            Optional<Method> cached = getParentIdMethods.get(agentSpanContextClass);
-            if (cached != null) {
-                return cached;
-            }
-
-            Optional<Method> resolved;
-            try {
-                resolved = Optional.of(agentSpanContextClass.getMethod("getParentId"));
-            } catch (NoSuchMethodException e) {
-                resolved = Optional.empty();
-            }
-            getParentIdMethods.put(agentSpanContextClass, resolved);
-            return resolved;
-        }
     }
 
     /** DD internal span tags that should not be forwarded as OTel attributes. */

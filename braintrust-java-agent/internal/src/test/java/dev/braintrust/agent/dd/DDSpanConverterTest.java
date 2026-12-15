@@ -11,12 +11,288 @@ import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.data.SpanData;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import java.lang.reflect.Proxy;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class DDSpanConverterTest {
+    @ParameterizedTest
+    @ValueSource(classes = {SpanApi.class, SpanApiV1_64_0.class})
+    void adaptersPreserveIdsAndParentsThroughReplay(Class<?> spanApi) throws Exception {
+        String traceId = "fedcba98765432100123456789abcdef";
+        var root =
+                fixtureSpan(spanApi, "root", new ParentedContext(traceId, 0xdeadbeefcafebabeL, 0));
+        var child =
+                fixtureSpan(
+                        spanApi,
+                        "child",
+                        new ParentedContext(traceId, 0x8000000000000001L, 0xdeadbeefcafebabeL));
+        var remote =
+                fixtureSpan(
+                        spanApi,
+                        "remote",
+                        new ParentedContext(traceId, 0xffffffffffffffffL, 0x8000000000000002L));
+        var converter = converter(spanApi);
+        var converted = converter.convertTrace(List.of(child, root, remote));
+        assertEquals(
+                List.of("child", "root", "remote"),
+                converted.stream().map(SpanData::getName).toList());
+
+        var exported = replayConverted(converted);
+        assertEquals(3, exported.size());
+        Map<String, SpanData> byName = new HashMap<>();
+        for (SpanData span : exported) {
+            assertEquals(traceId, span.getTraceId());
+            byName.put(span.getName(), span);
+        }
+        assertEquals("deadbeefcafebabe", byName.get("root").getSpanId());
+        assertFalse(byName.get("root").getParentSpanContext().isValid());
+        assertEquals("8000000000000001", byName.get("child").getSpanId());
+        assertEquals("deadbeefcafebabe", byName.get("child").getParentSpanId());
+        assertEquals("ffffffffffffffff", byName.get("remote").getSpanId());
+        assertEquals("8000000000000002", byName.get("remote").getParentSpanId());
+        assertEquals(traceId, byName.get("remote").getParentSpanContext().getTraceId());
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {SpanApi.class, SpanApiV1_64_0.class})
+    void adaptersKeepMissingAndThrowingParentFallback(Class<?> spanApi) throws Exception {
+        var missing = fixtureSpan(spanApi, "missing", new FixtureContext("1234", 1));
+        var throwing = fixtureSpan(spanApi, "throwing", new ThrowingParentContext("1234", 2));
+        var exported = replayConverted(converter(spanApi).convertTrace(List.of(missing, throwing)));
+
+        assertEquals(2, exported.size());
+        assertEquals(
+                List.of("missing", "throwing"), exported.stream().map(SpanData::getName).toList());
+        for (SpanData span : exported) {
+            assertEquals("00000000000000000000000000001234", span.getTraceId());
+            assertFalse(span.getParentSpanContext().isValid());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {SpanApi.class, SpanApiV1_64_0.class})
+    void adaptersIsolateTraceAndSpanIdInvocationFailures(Class<?> spanApi) throws Exception {
+        for (boolean failTraceId : List.of(true, false)) {
+            var brokenContext =
+                    new FixtureContext("1234", 1) {
+                        @Override
+                        public DDTraceId getTraceId() {
+                            if (failTraceId) {
+                                throw new IllegalStateException("trace ID unavailable");
+                            }
+                            return super.getTraceId();
+                        }
+
+                        @Override
+                        public long getSpanId() {
+                            if (!failTraceId) {
+                                throw new IllegalStateException("span ID unavailable");
+                            }
+                            return super.getSpanId();
+                        }
+                    };
+            var exported =
+                    replayConverted(
+                            converter(spanApi)
+                                    .convertTrace(
+                                            List.of(
+                                                    fixtureSpan(spanApi, "broken", brokenContext),
+                                                    fixtureSpan(
+                                                            spanApi,
+                                                            "valid",
+                                                            new ParentedContext("1234", 2, 0)))));
+            assertEquals(1, exported.size());
+            assertEquals("valid", exported.get(0).getName());
+            assertEquals("0000000000000002", exported.get(0).getSpanId());
+            assertEquals("00000000000000000000000000001234", exported.get(0).getTraceId());
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {SpanApi.class, SpanApiV1_64_0.class})
+    void adaptersEmptyTraceExportsNothing(Class<?> spanApi) throws Exception {
+        assertTrue(replayConverted(converter(spanApi).convertTrace(List.of())).isEmpty());
+    }
+
+    @Test
+    void adaptersRejectMissingContext() {
+        assertIncompatible(MutableSpan.class, ContextApi.class, "context()");
+        assertIncompatible(MutableSpan.class, ContextApi.class, "spanContext()");
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {WrongContextSpan.class, WrongContextSpanV1_64_0.class})
+    void adaptersRejectWrongContextReturnType(Class<?> spanApi) {
+        assertIncompatible(spanApi, ContextApi.class, "Incompatible accessor");
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {WrongTraceIdSpan.class, WrongTraceIdSpanV1_64_0.class})
+    void adaptersRejectWrongTraceIdReturnType(Class<?> spanApi) {
+        assertIncompatible(spanApi, WrongTraceIdContext.class, "getTraceId()");
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {WrongSpanIdSpan.class, WrongSpanIdSpanV1_64_0.class})
+    void adaptersRejectWrongSpanIdReturnType(Class<?> spanApi) {
+        assertIncompatible(spanApi, WrongSpanIdContext.class, "getSpanId()");
+    }
+
+    @ParameterizedTest
+    @ValueSource(classes = {StaticContextSpan.class, StaticContextSpanV1_64_0.class})
+    void adaptersRejectStaticAccessor(Class<?> spanApi) {
+        assertIncompatible(spanApi, ContextApi.class, "Incompatible accessor");
+    }
+
+    private static void assertIncompatible(
+            Class<?> spanClass, Class<?> contextClass, String signature) {
+        var error =
+                assertThrows(
+                        ReflectiveOperationException.class,
+                        () -> DDCompatibility.resolve(spanClass, contextClass));
+        assertTrue(error.getMessage().contains("1.58.0"), error.getMessage());
+        assertTrue(error.getMessage().contains("1.64.0"), error.getMessage());
+        assertTrue(error.getMessage().contains(signature), error.getMessage());
+    }
+
+    private static DDSpanConverter converter(Class<?> spanApi) throws ReflectiveOperationException {
+        return new DDSpanConverter(DDCompatibility.resolve(spanApi, ContextApi.class));
+    }
+
+    private static List<SpanData> replayConverted(List<SpanData> spans) {
+        var exporter = InMemorySpanExporter.create();
+        try (var provider =
+                SdkTracerProvider.builder()
+                        .setIdGenerator(OverridableIdGenerator.INSTANCE)
+                        .addSpanProcessor(SimpleSpanProcessor.create(exporter))
+                        .build()) {
+            DDSpanConverter.replayTrace(provider.get("adapter-test"), spans);
+            return exporter.getFinishedSpanItems();
+        }
+    }
+
+    private static MutableSpan fixtureSpan(Class<?> spanApi, String name, ContextApi context) {
+        var delegate = stubSpan(name, "internal", 1_000_000_000L, 500_000L);
+        return (MutableSpan)
+                Proxy.newProxyInstance(
+                        DDSpanConverterTest.class.getClassLoader(),
+                        new Class<?>[] {spanApi},
+                        (proxy, method, args) ->
+                                (method.getName().equals("context")
+                                                || method.getName().equals("spanContext"))
+                                        ? context
+                                        : method.invoke(delegate, args));
+    }
+
+    public interface SpanApi extends MutableSpan {
+        ContextApi context();
+    }
+
+    public interface SpanApiV1_64_0 extends MutableSpan {
+        ContextApi spanContext();
+    }
+
+    public interface ContextApi {
+        DDTraceId getTraceId();
+
+        long getSpanId();
+    }
+
+    public static class FixtureContext implements ContextApi {
+        private final DDTraceId traceId;
+        private final long spanId;
+
+        FixtureContext(String traceId, long spanId) {
+            this.traceId = DDTraceId.fromHex(traceId);
+            this.spanId = spanId;
+        }
+
+        @Override
+        public DDTraceId getTraceId() {
+            return traceId;
+        }
+
+        @Override
+        public long getSpanId() {
+            return spanId;
+        }
+    }
+
+    public static class ParentedContext extends FixtureContext {
+        private final long parentId;
+
+        ParentedContext(String traceId, long spanId, long parentId) {
+            super(traceId, spanId);
+            this.parentId = parentId;
+        }
+
+        public long getParentId() {
+            return parentId;
+        }
+    }
+
+    public static class ThrowingParentContext extends FixtureContext {
+        ThrowingParentContext(String traceId, long spanId) {
+            super(traceId, spanId);
+        }
+
+        public long getParentId() {
+            throw new IllegalStateException("parent unavailable");
+        }
+    }
+
+    public interface WrongContextSpan {
+        String context();
+    }
+
+    public interface WrongContextSpanV1_64_0 {
+        String spanContext();
+    }
+
+    public interface WrongTraceIdSpan {
+        WrongTraceIdContext context();
+    }
+
+    public interface WrongTraceIdSpanV1_64_0 {
+        WrongTraceIdContext spanContext();
+    }
+
+    public interface WrongTraceIdContext {
+        String getTraceId();
+
+        long getSpanId();
+    }
+
+    public interface WrongSpanIdSpan {
+        WrongSpanIdContext context();
+    }
+
+    public interface WrongSpanIdSpanV1_64_0 {
+        WrongSpanIdContext spanContext();
+    }
+
+    public interface WrongSpanIdContext {
+        DDTraceId getTraceId();
+
+        Long getSpanId();
+    }
+
+    public static class StaticContextSpan {
+        public static ContextApi context() {
+            throw new UnsupportedOperationException();
+        }
+    }
+
+    public static class StaticContextSpanV1_64_0 {
+        public static ContextApi spanContext() {
+            throw new UnsupportedOperationException();
+        }
+    }
 
     // ── Trace ID conversion ────────────────────────────────────────────────────
 
@@ -1059,11 +1335,6 @@ class DDSpanConverterTest {
 
             @Override
             public MutableSpan setMetric(CharSequence k, long v) {
-                throw new UnsupportedOperationException();
-            }
-
-            @Override
-            public MutableSpan setMetric(CharSequence k, float v) {
                 throw new UnsupportedOperationException();
             }
 

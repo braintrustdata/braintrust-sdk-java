@@ -58,10 +58,12 @@ public class DdNoOtelSmokeTest {
         var mockDdServer = new MockDdAgentServer(1, MOCK_DD_AGENT_PORT);
         mockDdServer.start();
 
-        var mockBtBackend = new MockBraintrustBackend(0, MOCK_BT_BACKEND_PORT);
-        mockBtBackend.start();
-
+        MockBraintrustBackend mockBtBackend = null;
         try {
+            // Include startup in cleanup: a bind failure must not leave the DD server alive.
+            mockBtBackend = new MockBraintrustBackend(0, MOCK_BT_BACKEND_PORT);
+            mockBtBackend.start();
+
             assertOtelShimNotInstalled();
 
             // Create DD-native spans via @Trace
@@ -107,7 +109,7 @@ public class DdNoOtelSmokeTest {
             System.out.println("=== No-OTel smoke test passed ===");
         } finally {
             mockDdServer.stop();
-            mockBtBackend.stop();
+            if (mockBtBackend != null) mockBtBackend.stop();
         }
     }
 
