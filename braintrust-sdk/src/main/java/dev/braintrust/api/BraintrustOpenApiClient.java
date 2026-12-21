@@ -2,6 +2,7 @@ package dev.braintrust.api;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.braintrust.BraintrustUserAgent;
 import dev.braintrust.BraintrustUtils;
 import dev.braintrust.config.BraintrustConfig;
 import dev.braintrust.openapi.ApiClient;
@@ -38,7 +39,12 @@ public class BraintrustOpenApiClient extends ApiClient {
             httpClientBuilder.version(HttpClient.Version.HTTP_1_1);
         }
         this.setHttpClientBuilder(httpClientBuilder);
-        this.setRequestInterceptor(req -> req.header("Authorization", "Bearer " + config.apiKey()));
+        this.setRequestInterceptor(
+                req ->
+                        req.header("Authorization", "Bearer " + config.apiKey())
+                                .setHeader(
+                                        BraintrustUserAgent.HEADER_NAME,
+                                        BraintrustUserAgent.PRODUCT));
     }
 
     public static BraintrustOpenApiClient of(BraintrustConfig config) {

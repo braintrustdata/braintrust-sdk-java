@@ -202,12 +202,17 @@ public class AttachmentUploaderTest {
         uploader.enqueue(ref, "{\"key\":\"value\"}".getBytes());
         uploader.forceFlush();
 
+        var userAgent = "braintrust-sdk-java/" + System.getenv("GRADLE_SDK_VERSION");
         verify(
                 postRequestedFor(urlEqualTo("/attachment"))
+                        .withHeader("X-BT-User-Agent", equalTo(userAgent))
                         .withRequestBody(containing("\"key\":\"" + ref.key() + "\"")));
-        verify(putRequestedFor(urlEqualTo("/upload")));
+        var upload = findAll(putRequestedFor(urlEqualTo("/upload")));
+        assertEquals(1, upload.size());
+        assertFalse(upload.get(0).containsHeader("X-BT-User-Agent"));
         verify(
                 postRequestedFor(urlEqualTo("/attachment/status"))
+                        .withHeader("X-BT-User-Agent", equalTo(userAgent))
                         .withRequestBody(containing("\"upload_status\":\"done\"")));
     }
 

@@ -1,5 +1,6 @@
 package dev.braintrust.trace;
 
+import dev.braintrust.BraintrustUserAgent;
 import dev.braintrust.config.BraintrustConfig;
 import io.opentelemetry.exporter.otlp.http.logs.OtlpHttpLogRecordExporter;
 import io.opentelemetry.sdk.common.CompletableResultCode;
@@ -71,6 +72,9 @@ class BraintrustLogExporter implements LogRecordExporter {
                                 var exporterBuilder =
                                         OtlpHttpLogRecordExporter.builder()
                                                 .setEndpoint(logsEndpoint)
+                                                .addHeader(
+                                                        BraintrustUserAgent.HEADER_NAME,
+                                                        BraintrustUserAgent.PRODUCT)
                                                 .addHeader(
                                                         "Authorization",
                                                         "Bearer " + config.apiKey())
