@@ -328,6 +328,8 @@ class BraintrustSpanExporter implements SpanExporter {
                                 var exporterBuilder =
                                         OtlpHttpSpanExporter.builder()
                                                 .setEndpoint(tracesEndpoint)
+                                                .addHeader(
+                                                        "User-Agent", BraintrustOtlpUserAgent.VALUE)
                                                 .setSslContext(
                                                         config.sslContext(),
                                                         config.x509TrustManager())

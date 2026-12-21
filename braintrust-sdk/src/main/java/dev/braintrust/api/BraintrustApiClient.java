@@ -3,6 +3,7 @@ package dev.braintrust.api;
 import static dev.braintrust.json.BraintrustJsonMapper.fromJson;
 import static dev.braintrust.json.BraintrustJsonMapper.toJson;
 
+import dev.braintrust.BraintrustUserAgent;
 import dev.braintrust.config.BraintrustConfig;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -432,6 +433,7 @@ public interface BraintrustApiClient {
                     HttpRequest.newBuilder()
                             .uri(URI.create(config.apiUrl() + path))
                             .header("Authorization", "Bearer " + config.apiKey())
+                            .header("User-Agent", BraintrustUserAgent.PRODUCT)
                             .header("Accept", "application/json")
                             .timeout(config.requestTimeout())
                             .GET()
@@ -448,6 +450,7 @@ public interface BraintrustApiClient {
                     HttpRequest.newBuilder()
                             .uri(URI.create(config.apiUrl() + path))
                             .header("Authorization", "Bearer " + config.apiKey())
+                            .header("User-Agent", BraintrustUserAgent.PRODUCT)
                             .header("Content-Type", "application/json")
                             .header("Accept", "application/json")
                             .timeout(config.requestTimeout())

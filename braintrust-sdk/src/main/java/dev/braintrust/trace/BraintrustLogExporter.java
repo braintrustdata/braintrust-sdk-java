@@ -72,6 +72,8 @@ class BraintrustLogExporter implements LogRecordExporter {
                                         OtlpHttpLogRecordExporter.builder()
                                                 .setEndpoint(logsEndpoint)
                                                 .addHeader(
+                                                        "User-Agent", BraintrustOtlpUserAgent.VALUE)
+                                                .addHeader(
                                                         "Authorization",
                                                         "Bearer " + config.apiKey())
                                                 .setTimeout(config.requestTimeout())

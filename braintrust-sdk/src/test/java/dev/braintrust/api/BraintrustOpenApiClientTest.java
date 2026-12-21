@@ -8,6 +8,10 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import com.sun.net.httpserver.HttpServer;
 import dev.braintrust.config.BraintrustConfig;
+import dev.braintrust.openapi.api.LogsApi;
+import dev.braintrust.openapi.api.ProjectsApi;
+import dev.braintrust.openapi.model.InsertProjectLogsEvent;
+import dev.braintrust.openapi.model.InsertProjectLogsEventRequest;
 import java.io.FileInputStream;
 import java.net.InetSocketAddress;
 import java.net.URI;
@@ -19,6 +23,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
 import java.security.SecureRandom;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManagerFactory;
 import org.junit.jupiter.api.AfterAll;
@@ -112,6 +119,9 @@ class BraintrustOpenApiClientTest {
         client = BraintrustOpenApiClient.of(config);
     }
 
+    private static final String SDK_USER_AGENT =
+            "braintrust-sdk-java/" + System.getenv("GRADLE_SDK_VERSION");
+
     // ── Construction ──────────────────────────────────────────────────────────
 
     @Test
@@ -120,7 +130,7 @@ class BraintrustOpenApiClientTest {
     }
 
     @Test
-    void of_addsAuthorizationHeader() throws Exception {
+    void of_addsAuthorizationAndUserAgentHeaders() throws Exception {
         wireMock.stubFor(
                 get(urlPathEqualTo("/v1/project"))
                         .willReturn(
@@ -130,12 +140,58 @@ class BraintrustOpenApiClientTest {
                                         .withBody("{\"objects\":[]}")));
 
         // Trigger any request so the interceptor fires
-        new dev.braintrust.openapi.api.ProjectsApi(client)
-                .getProject(null, null, null, null, "any", null);
+        new ProjectsApi(client).getProject(null, null, null, null, "any", null);
 
         wireMock.verify(
                 getRequestedFor(urlPathEqualTo("/v1/project"))
-                        .withHeader("Authorization", equalTo("Bearer test-key")));
+                        .withHeader("Authorization", equalTo("Bearer test-key"))
+                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+    }
+
+    @Test
+    void generatedApiPreservesCallerUserAgent() {
+        wireMock.stubFor(get(urlPathEqualTo("/v1/project")).willReturn(okJson("{\"objects\":[]}")));
+
+        new ProjectsApi(client)
+                .getProject(null, null, null, null, "any", null, Map.of("user-agent", "caller/1"));
+
+        var request = wireMock.findAll(getRequestedFor(urlPathEqualTo("/v1/project"))).get(0);
+        assertEquals(List.of("caller/1"), request.getHeaders().getHeader("User-Agent").values());
+    }
+
+    @Test
+    void nativeIngestionSendsSdkUserAgent() {
+        var projectId = UUID.randomUUID();
+        var path = "/v1/project_logs/" + projectId + "/insert";
+        wireMock.stubFor(post(urlEqualTo(path)).willReturn(okJson("{\"row_ids\":[]}")));
+
+        new LogsApi(client)
+                .postProjectLogsIdInsert(
+                        projectId,
+                        new InsertProjectLogsEventRequest()
+                                .addEventsItem(new InsertProjectLogsEvent().input("test event")));
+
+        wireMock.verify(
+                postRequestedFor(urlEqualTo(path))
+                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+    }
+
+    @Test
+    void legacyClientSendsSdkUserAgentOnGetAndPost() {
+        wireMock.stubFor(
+                get(urlPathEqualTo("/v1/experiment")).willReturn(okJson("{\"objects\":[]}")));
+        wireMock.stubFor(post(urlEqualTo("/btql")).willReturn(okJson("{\"data\":[]}")));
+
+        var legacy = BraintrustApiClient.of(config);
+        legacy.listExperiments("test-project");
+        legacy.btqlQuery("SELECT 1");
+
+        wireMock.verify(
+                getRequestedFor(urlPathEqualTo("/v1/experiment"))
+                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+        wireMock.verify(
+                postRequestedFor(urlEqualTo("/btql"))
+                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
     }
 
     @Test
@@ -163,8 +219,7 @@ class BraintrustOpenApiClientTest {
                                     .apiUrl("http://localhost:" + server.getAddress().getPort())
                                     .build());
             var projects =
-                    new dev.braintrust.openapi.api.ProjectsApi(httpClient)
-                            .getProject(null, null, null, null, "any", null);
+                    new ProjectsApi(httpClient).getProject(null, null, null, null, "any", null);
             assertTrue(projects.getObjects().isEmpty());
         } finally {
             server.stop(0);
@@ -279,6 +334,7 @@ class BraintrustOpenApiClientTest {
 
         wireMock.verify(
                 postRequestedFor(urlEqualTo("/api/apikey/login"))
+                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT))
                         .withRequestBody(matchingJsonPath("$.token", equalTo("test-key"))));
     }
 
@@ -332,6 +388,7 @@ class BraintrustOpenApiClientTest {
 
         wireMock.verify(
                 postRequestedFor(urlEqualTo("/btql"))
+                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT))
                         .withRequestBody(matchingJsonPath("$.query", equalTo("SELECT 1"))));
     }
 

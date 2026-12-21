@@ -1,13 +1,17 @@
 package dev.braintrust.trace;
 
+import static com.github.tomakehurst.wiremock.client.WireMock.*;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.github.tomakehurst.wiremock.WireMockServer;
 import dev.braintrust.TestHarness;
 import dev.braintrust.UnitTestSpanExporter;
 import dev.braintrust.config.BraintrustConfig;
 import dev.braintrust.json.BraintrustJsonMapper;
 import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Tracer;
+import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
 import java.util.Map;
@@ -31,6 +35,50 @@ public class BraintrustTracingTest {
         assertNotNull(gradleSdkVersion);
         assertFalse(gradleSdkVersion.isEmpty());
         assertEquals(gradleSdkVersion, BraintrustTracing.INSTRUMENTATION_VERSION);
+    }
+
+    @Test
+    void otlpTracesAndLogsSendSdkAndExporterUserAgent() {
+        var server = new WireMockServer(wireMockConfig().dynamicPort());
+        server.start();
+        try {
+            var config =
+                    BraintrustConfig.builder()
+                            .apiKey("test-key")
+                            .apiUrl(server.baseUrl())
+                            .defaultProjectName("test-project")
+                            .build();
+            server.stubFor(post(urlEqualTo(config.tracesPath())).willReturn(ok()));
+            server.stubFor(post(urlEqualTo(config.logsPath())).willReturn(ok()));
+
+            try (var sdk = (OpenTelemetrySdk) BraintrustTracing.of(config, false)) {
+                sdk.getTracer("test").spanBuilder("test span").startSpan().end();
+                sdk.getLogsBridge().get("test").logRecordBuilder().setBody("test log").emit();
+
+                assertTrue(
+                        sdk.getSdkTracerProvider()
+                                .forceFlush()
+                                .join(5, TimeUnit.SECONDS)
+                                .isSuccess());
+                assertTrue(
+                        sdk.getSdkLoggerProvider()
+                                .forceFlush()
+                                .join(5, TimeUnit.SECONDS)
+                                .isSuccess());
+            }
+
+            var sdkProduct = "braintrust-sdk-java/" + System.getenv("GRADLE_SDK_VERSION");
+            for (var path : new String[] {config.tracesPath(), config.logsPath()}) {
+                var requests = server.findAll(postRequestedFor(urlEqualTo(path)));
+                assertEquals(1, requests.size());
+                var userAgents = requests.get(0).getHeaders().getHeader("User-Agent").values();
+                assertEquals(1, userAgents.size());
+                assertTrue(userAgents.get(0).startsWith("OTel-OTLP-Exporter-Java/"));
+                assertTrue(userAgents.get(0).endsWith(" " + sdkProduct));
+            }
+        } finally {
+            server.stop();
+        }
     }
 
     @Test
