@@ -14,19 +14,12 @@ import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.sdk.OpenTelemetrySdk;
 import io.opentelemetry.sdk.trace.SdkTracerProvider;
 import io.opentelemetry.sdk.trace.export.SimpleSpanProcessor;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 public class BraintrustTracingTest {
-    private TestHarness testHarness;
-
-    @BeforeEach
-    void beforeEach() {
-        testHarness = TestHarness.setup();
-    }
-
     @Test
     void instrumentationInfoIsPresent() {
         assertNotNull(BraintrustTracing.INSTRUMENTATION_NAME);
@@ -71,10 +64,16 @@ public class BraintrustTracingTest {
             for (var path : new String[] {config.tracesPath(), config.logsPath()}) {
                 var requests = server.findAll(postRequestedFor(urlEqualTo(path)));
                 assertEquals(1, requests.size());
-                var userAgents = requests.get(0).getHeaders().getHeader("User-Agent").values();
-                assertEquals(1, userAgents.size());
-                assertTrue(userAgents.get(0).startsWith("OTel-OTLP-Exporter-Java/"));
-                assertTrue(userAgents.get(0).endsWith(" " + sdkProduct));
+                var headers = requests.get(0).getHeaders();
+                assertEquals(List.of(sdkProduct), headers.getHeader("X-BT-User-Agent").values());
+                assertTrue(
+                        headers.getHeader("User-Agent")
+                                .firstValue()
+                                .startsWith("OTel-OTLP-Exporter-Java/"));
+                assertFalse(
+                        headers.getHeader("User-Agent")
+                                .firstValue()
+                                .contains("braintrust-sdk-java/"));
             }
         } finally {
             server.stop();
@@ -83,6 +82,7 @@ public class BraintrustTracingTest {
 
     @Test
     void globalBTTracing() {
+        var testHarness = TestHarness.setup();
         doSimpleOtelTrace(BraintrustTracing.getTracer());
         var spans = testHarness.awaitExportedSpans();
         assertEquals(1, spans.size());
@@ -91,6 +91,7 @@ public class BraintrustTracingTest {
 
     @Test
     void customBTTracing() {
+        var testHarness = TestHarness.setup();
         // TestHarness already sets up custom BT tracing with openTelemetryEnable
         // We just need to verify it works with a custom tracer
         doSimpleOtelTrace(testHarness.openTelemetry().getTracer("some-instrumentation"));
@@ -101,6 +102,7 @@ public class BraintrustTracingTest {
 
     @Test
     void spanProcessorAddsParentFromConfig() {
+        var testHarness = TestHarness.setup();
         // Verify that BraintrustSpanProcessor automatically adds the braintrust.parent
         // attribute from the config when no parent is explicitly set on the span
         doSimpleOtelTrace(testHarness.openTelemetry().getTracer("my tracer"));

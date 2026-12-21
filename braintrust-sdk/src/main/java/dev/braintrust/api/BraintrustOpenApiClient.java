@@ -40,12 +40,11 @@ public class BraintrustOpenApiClient extends ApiClient {
         }
         this.setHttpClientBuilder(httpClientBuilder);
         this.setRequestInterceptor(
-                req -> {
-                    req.header("Authorization", "Bearer " + config.apiKey());
-                    if (req.build().headers().firstValue("User-Agent").isEmpty()) {
-                        req.header("User-Agent", BraintrustUserAgent.PRODUCT);
-                    }
-                });
+                req ->
+                        req.header("Authorization", "Bearer " + config.apiKey())
+                                .setHeader(
+                                        BraintrustUserAgent.HEADER_NAME,
+                                        BraintrustUserAgent.PRODUCT));
     }
 
     public static BraintrustOpenApiClient of(BraintrustConfig config) {

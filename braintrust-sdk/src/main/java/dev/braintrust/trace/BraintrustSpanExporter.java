@@ -1,5 +1,6 @@
 package dev.braintrust.trace;
 
+import dev.braintrust.BraintrustUserAgent;
 import dev.braintrust.api.BraintrustOpenApiClient;
 import dev.braintrust.config.BraintrustConfig;
 import io.opentelemetry.api.common.AttributeKey;
@@ -329,7 +330,8 @@ class BraintrustSpanExporter implements SpanExporter {
                                         OtlpHttpSpanExporter.builder()
                                                 .setEndpoint(tracesEndpoint)
                                                 .addHeader(
-                                                        "User-Agent", BraintrustOtlpUserAgent.VALUE)
+                                                        BraintrustUserAgent.HEADER_NAME,
+                                                        BraintrustUserAgent.PRODUCT)
                                                 .setSslContext(
                                                         config.sslContext(),
                                                         config.x509TrustManager())

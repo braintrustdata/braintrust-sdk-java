@@ -145,7 +145,7 @@ class BraintrustOpenApiClientTest {
         wireMock.verify(
                 getRequestedFor(urlPathEqualTo("/v1/project"))
                         .withHeader("Authorization", equalTo("Bearer test-key"))
-                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+                        .withHeader("X-BT-User-Agent", equalTo(SDK_USER_AGENT)));
     }
 
     @Test
@@ -157,6 +157,9 @@ class BraintrustOpenApiClientTest {
 
         var request = wireMock.findAll(getRequestedFor(urlPathEqualTo("/v1/project"))).get(0);
         assertEquals(List.of("caller/1"), request.getHeaders().getHeader("User-Agent").values());
+        assertEquals(
+                List.of(SDK_USER_AGENT),
+                request.getHeaders().getHeader("X-BT-User-Agent").values());
     }
 
     @Test
@@ -173,7 +176,7 @@ class BraintrustOpenApiClientTest {
 
         wireMock.verify(
                 postRequestedFor(urlEqualTo(path))
-                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+                        .withHeader("X-BT-User-Agent", equalTo(SDK_USER_AGENT)));
     }
 
     @Test
@@ -188,10 +191,10 @@ class BraintrustOpenApiClientTest {
 
         wireMock.verify(
                 getRequestedFor(urlPathEqualTo("/v1/experiment"))
-                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+                        .withHeader("X-BT-User-Agent", equalTo(SDK_USER_AGENT)));
         wireMock.verify(
                 postRequestedFor(urlEqualTo("/btql"))
-                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT)));
+                        .withHeader("X-BT-User-Agent", equalTo(SDK_USER_AGENT)));
     }
 
     @Test
@@ -334,7 +337,7 @@ class BraintrustOpenApiClientTest {
 
         wireMock.verify(
                 postRequestedFor(urlEqualTo("/api/apikey/login"))
-                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT))
+                        .withHeader("X-BT-User-Agent", equalTo(SDK_USER_AGENT))
                         .withRequestBody(matchingJsonPath("$.token", equalTo("test-key"))));
     }
 
@@ -388,7 +391,7 @@ class BraintrustOpenApiClientTest {
 
         wireMock.verify(
                 postRequestedFor(urlEqualTo("/btql"))
-                        .withHeader("User-Agent", equalTo(SDK_USER_AGENT))
+                        .withHeader("X-BT-User-Agent", equalTo(SDK_USER_AGENT))
                         .withRequestBody(matchingJsonPath("$.query", equalTo("SELECT 1"))));
     }
 
